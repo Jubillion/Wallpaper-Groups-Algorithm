@@ -1,0 +1,70 @@
+{
+	"p1": {
+        "cell": ["oblique", "rectangular", "rhombic", "square", "hexagonal"],
+        "symmetries": []
+    },
+	"pm": {
+        "cell": ["rectangular", "square"],
+        "symmetries": ["m1"]
+    },
+	"pg": {
+        "cell": ["rectangular", "square"],
+        "symmetries": ["g1"]
+    },
+	"pmm": {
+        "cell": ["rectangular", "square"],
+        "symmetries": ["m1", "m2", "r2"]
+    },
+	"pmg": {
+        "cell": ["rectangular", "square"],
+        "symmetries": ["m1", "g1", "r2"]
+    },
+	"pgg": {
+        "cell": ["rectangular", "square"],
+        "symmetries": ["g1", "g2", "r2"]
+    },
+	"cm": {
+        "cell": ["rhombic", "square", "hexagonal"],
+        "symmetries": ["m1c", "g1c"]
+    },
+	"cmm": {
+        "cell": ["rhombic", "square", "hexagonal"],
+        "symmetries": ["m1c", "m2c", "g1c", "g2c", "r2"]
+    },
+	"p2": {
+        "cell": ["oblique", "rectangular", "rhombic", "square", "hexagonal"],
+        "symmetries": ["r2"]
+    },
+	"p3": {
+        "cell": ["hexagonal"],
+        "symmetries": ["r3"]
+    },
+	"p3m1": {
+        "cell": ["hexagonal"],
+        "symmetries": ["m1c", "m1s", "g1c", "r3"]
+    },
+	"p31m": {
+        "cell": ["hexagonal"],
+        "symmetries": ["m1", "m2", "m1c", "g1c", "r3"]
+    },
+	"p4": {
+        "cell": ["square"],
+        "symmetries": ["r2", "r4"]
+    },
+	"p4m": {
+        "cell": ["square"],
+        "symmetries": ["m1", "m2", "m1c", "m2c", "g1c", "g2c", "r2", "r4"]
+    },
+	"p4g": {
+        "cell": ["square"],
+        "symmetries": ["m1c", "m2c", "g1", "g2", "g1c", "g2c", "r2", "r4"]
+    },
+	"p6": {
+        "cell": ["hexagonal"],
+        "symmetries": ["r2", "r3", "r6"]
+    },
+	"p6m": {
+        "cell": ["hexagonal"],
+        "symmetries": ["m1", "m2", "m1c", "m2c", "m1s", "g1c", "g2c", "g1s", "r2", "r3", "r6"]
+    }
+}
