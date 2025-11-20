@@ -73,6 +73,11 @@ class Irrational {
 		this.extras = extras;
 	}
 
+	a = new Rational(0, 1);
+	b = new Rational(0, 1);
+	c = new Rational(0, 1);
+	extras = [];
+
 	// For when it gets converted to a String or Number
 	toString() {
 		if (this.b.numerator === 0) return this.a.toString();
@@ -80,10 +85,15 @@ class Irrational {
 		return `${this.a} + ${this.b}√${this.c}`;
 	}
 	valueOf() {
-		return this.a.valueOf() + this.b.valueOf() * Math.sqrt(this.c.valueOf());
+		let total =
+			this.a.valueOf() + this.b.valueOf() * Math.sqrt(this.c.valueOf());
+		for (const { b, c } of this.extras) {
+			total += b.valueOf() * Math.sqrt(c.valueOf());
+		}
+		return total;
 	}
 
-    /** Static method to create an Irrational from a Rational, with b = 0 and c = 1 */
+	/** Static method to create an Irrational from a Rational, with b = 0 and c = 1 */
 	static from(rational) {
 		if (!(rational instanceof Rational))
 			throw new TypeError("Argument must be a Rational");

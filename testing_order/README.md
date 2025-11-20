@@ -23,8 +23,8 @@ This file is the input and describes the symmetries of all of the groups. The sy
 
 ## `find_order.js`
 
-This file takes the input from `groups.json` and find the best order to test for the symmetries, which it does by creating a binary tree and trying to make it as symmetrical as possible. It outputs this order to `order.json`.
+This file takes the input from `groups.json` and find the best order to test for the symmetries, which it does by creating a binary tree and trying to make it as symmetrical as possible. It outputs this order to `tree.json`.
 
-## `order.json`
+## `tree.json`
 
 This file is the output to be used with our algorithm. It is structured as a binary tree.

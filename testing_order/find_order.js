@@ -1,3 +1,8 @@
+/**********************************************************************************
+	This script was written to be run using the Bun JavaScript runtime.
+	You can see its purpose, input, and ouptut in this folder's README.md file.
+**********************************************************************************/
+
 let groups = await Bun.file("./testing_order/groups.json").json();
 let symmetries = {
 	oblique: {},
@@ -14,7 +19,7 @@ let tree = {
 	hexagonal: {},
 };
 
-/** Sort groups into symmetries */
+// Sort groups into symmetries
 for (let group in groups) {
 	for (let shape of groups[group].cell) {
 		if (!symmetries[shape].count) symmetries[shape].count = 1;
@@ -28,20 +33,21 @@ for (let group in groups) {
 }
 console.log(symmetries);
 
-/** Build trees of symmetries */
+// Build trees of symmetries
 for (let shape in symmetries) {
 	tree[shape] = optimizeRecursively(symmetries[shape]);
 }
 Bun.write("./testing_order/tree.json", JSON.stringify(tree, null, 4));
 
+/** Returns a tree (or partial tree) from an object with symmetries */
 function optimizeRecursively(symmetries) {
-	// Choose which symmetry to test first. This is the one that is closest to splitting the remaining groups in half.
+	// Choose which symmetry to test first
 	let best = findBest(symmetries);
 	let filteredGroups = [];
 	let newSymmetries = {};
 	let treeOut = {};
 
-	// Base case: if only one group remains, return it
+	// Return the final group if there's only one
 	if (symmetries.count === 1)
 		return getGroup(symmetries.present, symmetries.absent, symmetries["shape"]);
 
@@ -95,6 +101,7 @@ function optimizeRecursively(symmetries) {
 	return treeOut;
 }
 
+/** Find a group satisfying a list of conditions */
 function getGroup(present = [], absent = [], shape) {
 	for (let group in groups) {
 		let groupSymmetries = groups[group].symmetries;
@@ -111,6 +118,7 @@ function getGroup(present = [], absent = [], shape) {
 	return "N/A";
 }
 
+/** Finds the best symmetry to narrow down the remaining groups */
 function findBest(symmetries) {
 	let best = { score: Infinity };
 	for (let symmetry in symmetries) {
@@ -125,6 +133,7 @@ function findBest(symmetries) {
 	return best;
 }
 
+/** Finds the distance of test from total/2 */
 function distFromHalf(test, total) {
 	return Math.abs(test.length - total / 2);
 }
