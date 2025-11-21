@@ -37,7 +37,7 @@ class SVG {
 		if (starts.length !== ends.length)
 			throw new Error("Invalid input SVG string");
 		for (let i = 0; i < starts.length; i++)
-			if (starts[i].slice(1).split(" ")[0] !== ends[i].slice(2, -1))
+			if (starts[i].slice(1, -1).split(" ")[0] !== ends[i].slice(2, -1))
 				throw new Error("Invalid input SVG string");
 
 		// Convert to sets for O(1) lookups
@@ -92,131 +92,7 @@ class SVG {
 		if (this.dom.children[0].tag !== "svg")
 			throw new Error("XML string is not an SVG");
 		for (let element of this.dom.children[0].children ?? []) {
-			switch (element.tag) {
-				case "rect":
-					// SVG rectangle to BezierSpline
-					if (element.attributes.rx || element.attributes.ry)
-						throw new Error("SVG rounded rectangles are not yet supported");
-
-					const x = parseFloat(element.attributes.x),
-						y = parseFloat(element.attributes.y),
-						width = parseFloat(element.attributes.width),
-						height = parseFloat(element.attributes.height),
-						p1 = [x, y],
-						p2 = [x + width, y],
-						p3 = [x + width, y + height],
-						p4 = [x, y + height];
-					splines.push(
-						new BezierSpline([
-							new BezierCurve([p1, p1, p2, p2]),
-							new BezierCurve([p2, p2, p3, p3]),
-							new BezierCurve([p3, p3, p4, p4]),
-							new BezierCurve([p4, p4, p1, p1]),
-						])
-					);
-					break;
-				case "circle":
-					// SVG circle to BezierSpline
-					// NOTE: This is an approximation using 4 cubic Bezier curves
-					// Based on https://spencermortensen.com/articles/bezier-circle/
-					const cx = parseFloat(element.attributes.cx),
-						cy = parseFloat(element.attributes.cy),
-						r = parseFloat(element.attributes.r),
-						a = 1.00005507808 * r,
-						b = 0.55342925736 * r,
-						c = 0.99873327689 * r;
-					splines.push(
-						new BezierSpline([
-							new BezierCurve([
-								[cx, cy + a],
-								[cx + b, cy + c],
-								[cx + c, cy + b],
-								[cx + a, cy],
-							]),
-							new BezierCurve([
-								[cx + a, cy],
-								[cx + c, cy - b],
-								[cx + b, cy - c],
-								[cx, cy - a],
-							]),
-							new BezierCurve([
-								[cx, cy - a],
-								[cx - b, cy - c],
-								[cx - c, cy - b],
-								[cx - a, cy],
-							]),
-							new BezierCurve([
-								[cx - a, cy],
-								[cx - c, cy + b],
-								[cx - b, cy + c],
-								[cx, cy + a],
-							]),
-						])
-					);
-					break;
-				case "line":
-					// SVG line to BezierSpline
-					const x1 = parseFloat(element.attributes.x1),
-						y1 = parseFloat(element.attributes.y1),
-						x2 = parseFloat(element.attributes.x2),
-						y2 = parseFloat(element.attributes.y2);
-					splines.push(
-						new BezierSpline([
-							new BezierCurve([
-								[x1, y1],
-								[x1, y1],
-								[x2, y2],
-								[x2, y2],
-							]),
-						])
-					);
-					break;
-				case "polyline":
-					// SVG polyline to BezierSpline
-					const shapePoints = element.attributes.points
-						.trim()
-						.split(/\s+/)
-						.map((point) => point.split(",").map(parseFloat));
-					let shapeCurves = [];
-					for (let i = 0; i < shapePoints.length - 1; i++) {
-						shapeCurves.push(
-							new BezierCurve([
-								shapePoints[i],
-								shapePoints[i],
-								shapePoints[i + 1],
-								shapePoints[i + 1],
-							])
-						);
-					}
-					splines.push(new BezierSpline(shapeCurves));
-					break;
-				case "polygon":
-					// SVG polygon to BezierSpline
-					const points = element.attributes.points
-						.trim()
-						.split(/\s+/)
-						.map((point) => point.split(",").map(parseFloat));
-					let curves = [];
-					for (let i = 0; i < points.length; i++) {
-						curves.push(
-							new BezierCurve([
-								points[i],
-								points[i],
-								points[(i + 1) % points.length],
-								points[(i + 1) % points.length],
-							])
-						);
-					}
-					splines.push(new BezierSpline(curves));
-					break;
-				case "path":
-					// SVG path to BezierSpline
-					let tokens = element.attributes.d.trim().split(/\s+/);
-					splines.push(new BezierSpline(pathToBeziers(tokens)));
-					break;
-				default:
-					throw new Error(`SVG element <${element.tag}> is not supported`);
-			}
+			processElement(element, splines);
 		}
 		return splines;
 	}
@@ -239,6 +115,133 @@ class SVG {
 		}
 		output += "</svg>";
 		return new SVG(output);
+	}
+}
+
+function processElement(element, splines) {
+	if (element.children)
+		element.children.forEach((child) => processElement(child, splines));
+	switch (element.tag) {
+		case "rect":
+			// SVG rectangle to BezierSpline
+			if (element.attributes.rx || element.attributes.ry)
+				throw new Error("SVG rounded rectangles are not yet supported");
+
+			const x = parseFloat(element.attributes.x),
+				y = parseFloat(element.attributes.y),
+				width = parseFloat(element.attributes.width),
+				height = parseFloat(element.attributes.height),
+				p1 = [x, y],
+				p2 = [x + width, y],
+				p3 = [x + width, y + height],
+				p4 = [x, y + height];
+			splines.push(
+				new BezierSpline([
+					new BezierCurve([p1, p1, p2, p2]),
+					new BezierCurve([p2, p2, p3, p3]),
+					new BezierCurve([p3, p3, p4, p4]),
+					new BezierCurve([p4, p4, p1, p1]),
+				])
+			);
+			break;
+		case "circle":
+			// SVG circle to BezierSpline
+			// NOTE: This is an approximation using 4 cubic Bezier curves
+			// Based on https://spencermortensen.com/articles/bezier-circle/
+			const cx = parseFloat(element.attributes.cx),
+				cy = parseFloat(element.attributes.cy),
+				r = parseFloat(element.attributes.r),
+				a = 1.00005507808 * r,
+				b = 0.55342925736 * r,
+				c = 0.99873327689 * r;
+			splines.push(
+				new BezierSpline([
+					new BezierCurve([
+						[cx, cy + a],
+						[cx + b, cy + c],
+						[cx + c, cy + b],
+						[cx + a, cy],
+					]),
+					new BezierCurve([
+						[cx + a, cy],
+						[cx + c, cy - b],
+						[cx + b, cy - c],
+						[cx, cy - a],
+					]),
+					new BezierCurve([
+						[cx, cy - a],
+						[cx - b, cy - c],
+						[cx - c, cy - b],
+						[cx - a, cy],
+					]),
+					new BezierCurve([
+						[cx - a, cy],
+						[cx - c, cy + b],
+						[cx - b, cy + c],
+						[cx, cy + a],
+					]),
+				])
+			);
+			break;
+		case "line":
+			// SVG line to BezierSpline
+			const x1 = parseFloat(element.attributes.x1),
+				y1 = parseFloat(element.attributes.y1),
+				x2 = parseFloat(element.attributes.x2),
+				y2 = parseFloat(element.attributes.y2);
+			splines.push(
+				new BezierSpline([
+					new BezierCurve([
+						[x1, y1],
+						[x1, y1],
+						[x2, y2],
+						[x2, y2],
+					]),
+				])
+			);
+			break;
+		case "polyline":
+			// SVG polyline to BezierSpline
+			const shapePoints = element.attributes.points
+				.trim()
+				.split(/\s+/)
+				.map((point) => point.split(",").map(parseFloat));
+			let shapeCurves = [];
+			for (let i = 0; i < shapePoints.length - 1; i++) {
+				shapeCurves.push(
+					new BezierCurve([
+						shapePoints[i],
+						shapePoints[i],
+						shapePoints[i + 1],
+						shapePoints[i + 1],
+					])
+				);
+			}
+			splines.push(new BezierSpline(shapeCurves));
+			break;
+		case "polygon":
+			// SVG polygon to BezierSpline
+			const points = element.attributes.points
+				.trim()
+				.split(/\s+/)
+				.map((point) => point.split(",").map(parseFloat));
+			let curves = [];
+			for (let i = 0; i < points.length; i++) {
+				curves.push(
+					new BezierCurve([
+						points[i],
+						points[i],
+						points[(i + 1) % points.length],
+						points[(i + 1) % points.length],
+					])
+				);
+			}
+			splines.push(new BezierSpline(curves));
+			break;
+		case "path":
+			// SVG path to BezierSpline
+			let tokens = element.attributes.d.trim().split(/\s+/);
+			splines.push(new BezierSpline(pathToBeziers(tokens)));
 	}
 }
 
@@ -412,16 +415,3 @@ function pathToBeziers(tokens) {
 }
 
 export { SVG };
-
-/*console.log(
-	SVG.from(
-		new SVG(`<svg xmlns="http://www.w3.org/2000/svg">
-		<rect x="10" y="10" width="100" height="50"/>
-		<circle cx="150" cy="75" r="50"/>
-		<line x1="200" y1="10" x2="300" y2="60"/>
-		<polyline points="350,10 400,50 450,10"/>
-		<polygon points="500,10 550,50 600,10"/>
-		<path d="M 10 100 C 20 150, 40 150, 50 100 S 80 50, 90 100"/>
-	</svg>`).toBeziers()
-	).toString()
-);*/
