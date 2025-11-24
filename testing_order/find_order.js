@@ -101,7 +101,7 @@ function optimizeRecursively(symmetries) {
 	return treeOut;
 }
 
-/** Find a group satisfying a list of conditions */
+/** Finds a group satisfying a list of conditions */
 function getGroup(present = [], absent = [], shape) {
 	for (let group in groups) {
 		let groupSymmetries = groups[group].symmetries;

@@ -85,8 +85,9 @@ class SVG {
 		}
 	}
 
-	/** Converts the SVG's elements to Bezier splines */
-	/** NOTE: in SVG, the point (0,0) is the top-left corner */
+	/** Converts the SVG's elements to Bezier splines
+	 * NOTE: in SVG, the point (0,0) is the top-left corner
+	 */
 	toBeziers() {
 		let splines = [];
 		if (this.dom.children[0].tag !== "svg")
@@ -118,6 +119,7 @@ class SVG {
 	}
 }
 
+/** Recursively process an SVG element, modifying splines in-place */
 function processElement(element, splines) {
 	if (element.children)
 		element.children.forEach((child) => processElement(child, splines));

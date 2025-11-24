@@ -1,84 +1,75 @@
+import { Vector, Matrix } from "./linear_algebra";
+
 class Transformation {
 	constructor(matrix) {
 		this.matrix = matrix;
 	}
 
 	apply(vector) {
-		vector = [...vector, 1];
-		let newVector = [];
-		for (let row of this.matrix) {
-			newVector.push(dot(vector, row));
-		}
-		return newVector;
+		vector = vector.clone();
+		vector.components.push(1);
+		vector = this.matrix.times(vector);
+		vector = new Vector(vector.components.slice(0, -1));
+		return vector;
 	}
 
 	then(other) {
-		const newMatrix = matrixMultiply(other.matrix, this.matrix);
+		const newMatrix = other.matrix.times(this.matrix);
 		return new Transformation(newMatrix);
 	}
 }
 
 class Translation extends Transformation {
-	constructor(translation_vector) {
-		translation_vector = [...translation_vector, 1];
-		const length = translation_vector.length;
-		let matrix = [];
-		for (let i = 0; i < length; i++) {
-			let row = [];
-			for (let j = 0; j < length - 1; j++) {
-				let value = 0;
-				if (i == j) value = 1;
-				row.push(value);
-			}
-			row.push(translation_vector[i]);
-			matrix.push(row);
-		}
+	constructor(translationVector) {
+		const length = translationVector.dimension;
+		translationVector = translationVector.clone();
+		translationVector.components.push(1);
+		let matrix = Matrix.identity(length);
+		matrix.rows.push(Array(length).fill(0));
+		matrix.columns.push(translationVector.components);
+		
 		super(matrix);
+		super.matrix = matrix;
 	}
 }
 
 class Reflection extends Transformation {
-	constructor(normalVector, initialPoint = 0) {
+	constructor(normal, initialPoint = 0) {
 		let matrix;
 		if (initialPoint === 0) {
-			normalVector = [...normalVector];
-			const normalLength = normalVector.length;
-			const magnitudeSquared = dot(normalVector, normalVector);
-			matrix = [];
-			for (let i = 0; i < normalLength; i++) {
-				let row = [];
-				for (let j = 0; j < normalLength; j++) {
-					let value = 0;
-					if (i == j) value++;
-					value -= (2 * (normalVector[i] * normalVector[j])) / magnitudeSquared;
-					row.push(value);
-				}
-				row.push(0);
-				matrix.push(row);
-			}
-			let row = Array(normalLength).fill(0);
-			row.push(1);
-			matrix.push(row);
+			normal = normal.clone();
+			matrix = Matrix.identity(normal.dimension);
+			let vectors = [];
+			for (let i = 0; i < normal.dimension; i++)
+				vectors.push(normal.scale(normal.components[i]));
+			matrix = matrix.plus(Matrix.from(vectors).scale(-2 / normal.dot(normal)));
+			matrix.rows.push(Array(normal.dimension).fill(0));
+			matrix.columns.push(Array(normal.dimension).fill(0).concat([1]));
 		} else {
-			matrix = new Translation(negative(initialPoint))
-				.then(new Reflection(normalVector))
+			matrix = new Translation(initialPoint.scale(-1))
+				.then(new Reflection(normal))
 				.then(new Translation(initialPoint)).matrix;
 		}
+
 		super(matrix);
+		super.matrix = matrix;
 	}
 }
 
 class Glide2d extends Transformation {
-	constructor(displacement, normalVector, initialPoint = 0) {
-		normalVector = normalize([...normalVector]);
-		const displacementVector = [
-			-displacement * normalVector[1],
-			displacement * normalVector[0],
-		];
-		let matrix = new Reflection(normalVector, initialPoint).then(
+	constructor(displacement, normal, initialPoint = 0) {
+		normal = normal.normalize();
+		const rot90 = new Matrix([
+			[0, -1],
+			[1, 0],
+		]);
+		const displacementVector = rot90.times(normal).scale(displacement);
+		let matrix = new Reflection(normal, initialPoint).then(
 			new Translation(displacementVector)
 		).matrix;
+
 		super(matrix);
+		super.matrix = matrix;
 	}
 }
 
@@ -86,51 +77,20 @@ class Rotation2d extends Transformation {
 	constructor(angle, center = 0) {
 		let matrix;
 		if (center === 0) {
-			matrix = [
+			matrix = new Matrix([
 				[Math.cos(angle), -Math.sin(angle), 0],
 				[Math.sin(angle), Math.cos(angle), 0],
 				[0, 0, 1],
-			];
+			]);
 		} else {
-			matrix = new Translation(negative(center))
+			matrix = new Translation(center.scale(-1))
 				.then(new Rotation2d(angle))
 				.then(new Translation(center)).matrix;
 		}
+
 		super(matrix);
+		super.matrix = matrix;
 	}
-}
-
-function normalize(vector) {
-	const length = Math.sqrt(dot(vector, vector));
-	return vector.map((coordinate) => coordinate / length);
-}
-
-function negative(vector) {
-	return vector.map((coordinate) => -coordinate);
-}
-
-function dot(vectorA, vectorB) {
-	let dot_product = 0;
-	const size = vectorA.length;
-	for (let i = 0; i < size; i++) {
-		dot_product += vectorA[i] * vectorB[i];
-	}
-	return dot_product;
-}
-
-function matrixMultiply(MatrixA, MatrixB) {
-	const size = MatrixA.length;
-	let newMatrix = [];
-	for (let i = 0; i < size; i++) {
-		let newRow = [];
-		let rowA = MatrixA[i];
-		for (let j = 0; j < size; j++) {
-			let colB = MatrixB.map((row) => row[j]);
-			newRow.push(dot(rowA, colB));
-		}
-		newMatrix.push(newRow);
-	}
-	return newMatrix;
 }
 
 export { Transformation, Translation, Reflection, Glide2d, Rotation2d };

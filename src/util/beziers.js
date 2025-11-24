@@ -1,11 +1,14 @@
+/** Linearly interpolates between two points a and b by a factor of t */
 function lerp(a, b, t) {
 	return [(1 - t) * a[0] + t * b[0], (1 - t) * a[1] + t * b[1]];
 }
 
+/** Returns the distance between two points */
 function distance(a, b) {
 	return Math.sqrt((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2);
 }
 
+/** Samples points along a curve and returns them as an array */
 function sample(curve, sampleCount) {
 	// Samples sampleCount equidistant points along a curve parametrized between 0 and 1.
 
@@ -37,6 +40,7 @@ function sample(curve, sampleCount) {
 	return samplePoints;
 }
 
+/** Compares two curves by sampling points along them and checking if they are close enough */
 function compare(curveA, curveB, sampleCount = 100, tol = 0.01) {
 	let samplesA = sample(curveA, sampleCount);
 	let samplesB = sample(curveB, sampleCount);
@@ -62,6 +66,7 @@ function compare(curveA, curveB, sampleCount = 100, tol = 0.01) {
 	return matchSamples(samplesA, samplesB, sampleCount, tol);
 }
 
+/** Checks if two lists of points are close enough to each other */
 function matchSamples(samplesA, samplesB, sampleCount, tol) {
 	for (let i = 0; i < sampleCount; i++) {
 		if (distance(samplesA[i], samplesB[i]) > tol) {
@@ -71,6 +76,7 @@ function matchSamples(samplesA, samplesB, sampleCount, tol) {
 	return true;
 }
 
+/** A Bezier curve defined by four control points */
 class BezierCurve {
 	constructor(controls) {
 		this.controls = controls;
@@ -90,6 +96,7 @@ class BezierCurve {
     }
 }
 
+/** A Bezier spline defined by multiple Bezier curves */
 class BezierSpline {
 	constructor(beziers) {
 		this.beziers = beziers;
