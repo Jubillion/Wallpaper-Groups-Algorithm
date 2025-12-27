@@ -1,3 +1,5 @@
+import { Vector } from "./linear_algebra.js";
+
 /** Linearly interpolates between two points a and b by a factor of t */
 function lerp(a, b, t) {
 	return [(1 - t) * a[0] + t * b[0], (1 - t) * a[1] + t * b[1]];
@@ -18,6 +20,7 @@ function sample(curve, sampleCount) {
 	let naivePoints = [current];
 	let lengthCur = 0;
 	let lengths = [lengthCur];
+	let samplePoints = [];
 	for (let t = 1; t <= sampleCount; t++) {
 		let prev = current;
 		current = curve.at(t / sampleCount);
@@ -27,7 +30,6 @@ function sample(curve, sampleCount) {
 	} // At this point, lengthCur approximates the total length of the curve.
 
 	// sampleCountext, get sampleCount equidistant points by lerping between the points with the closest length above and below a chosen target length.
-	let samplePoints = [];
 	for (let s = 0; s < sampleCount; s++) {
 		let targetLength = (s / sampleCount) * lengthCur; // s sampleCountths of the total length
 		let i = lengths.findIndex((j) => j > targetLength); // Index of closest point with length > targetLength
@@ -89,11 +91,26 @@ class BezierCurve {
 		let p012 = lerp(p01, p12, t);
 		let p123 = lerp(p12, p23, t);
 		return lerp(p012, p123, t);
-    }
+	}
 
-    compare(other, sampleCount = 100, tol = 0.01) {
-        return compare(new BezierSpline([this]), new BezierSpline([other]), sampleCount, tol);
-    }
+	compare(other, sampleCount = 100, tol = 0.01) {
+		return compare(
+			new BezierSpline([this]),
+			new BezierSpline([other]),
+			sampleCount,
+			tol
+		);
+	}
+
+	transform(transformation) {
+		let newControls = [];
+		for (let control of this.controls) {
+			newControls.push(
+				transformation.apply(new Vector(control)).components
+			);
+		}
+		return new BezierCurve(newControls);
+	}
 }
 
 /** A Bezier spline defined by multiple Bezier curves */
@@ -101,8 +118,8 @@ class BezierSpline {
 	constructor(beziers) {
 		this.beziers = beziers;
 		this.curveCount = beziers.length;
-    }
-    
+	}
+
 	at(t) {
 		let i;
 		if (t === 0) {
@@ -113,11 +130,19 @@ class BezierSpline {
 		}
 		let curve = this.beziers[i];
 		return curve.at(t - i);
-    }
-    
-    compare(other, sampleCount = 100, tol = 0.01) {
-        return compare(this, other, sampleCount, tol);
-    }
+	}
+
+	compare(other, sampleCount = 100, tol = 0.01) {
+		return compare(this, other, sampleCount, tol);
+	}
+
+	transform(transformation) {
+		let newBeziers = [];
+		for (let bezier of this.beziers) {
+			newBeziers.push(bezier.transform(transformation));
+		}
+		return new BezierSpline(newBeziers);
+	}
 }
 
 export { BezierCurve, BezierSpline };

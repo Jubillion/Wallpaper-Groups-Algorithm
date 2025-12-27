@@ -1,5 +1,6 @@
 import { Vector, Matrix } from "./linear_algebra";
 
+/** Base class for geometric transformations represented by matrices */
 class Transformation {
 	constructor(matrix) {
 		this.matrix = matrix;
@@ -19,6 +20,7 @@ class Transformation {
 	}
 }
 
+/** A translation represented by a vector */
 class Translation extends Transformation {
 	constructor(translationVector) {
 		const length = translationVector.dimension;
@@ -33,10 +35,11 @@ class Translation extends Transformation {
 	}
 }
 
+/** A reflection represented by a normal vector and an optional initial point */
 class Reflection extends Transformation {
-	constructor(normal, initialPoint = 0) {
+	constructor(normal, initialPoint = null) {
 		let matrix;
-		if (initialPoint === 0) {
+		if (initialPoint === null) {
 			normal = normal.clone();
 			matrix = Matrix.identity(normal.dimension);
 			let vectors = [];
@@ -56,6 +59,7 @@ class Reflection extends Transformation {
 	}
 }
 
+/** A glide reflection in 2D represented by a displacement, a normal vector, and an optional initial point */
 class Glide2d extends Transformation {
 	constructor(displacement, normal, initialPoint = 0) {
 		normal = normal.normalize();
@@ -73,10 +77,11 @@ class Glide2d extends Transformation {
 	}
 }
 
+/** A rotation in 2D represented by an angle and an optional center point */
 class Rotation2d extends Transformation {
-	constructor(angle, center = 0) {
+	constructor(angle, center = null) {
 		let matrix;
-		if (center === 0) {
+		if (center === null) {
 			matrix = new Matrix([
 				[Math.cos(angle), -Math.sin(angle), 0],
 				[Math.sin(angle), Math.cos(angle), 0],

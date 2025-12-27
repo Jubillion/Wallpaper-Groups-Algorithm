@@ -1,6 +1,7 @@
+/** A vector of any size */
 class Vector {
 	constructor(components) {
-        this.components = components;
+		this.components = components;
 		this.dimension = this.components.length;
 	}
 
@@ -8,6 +9,7 @@ class Vector {
 	components = [0];
 	magnitudeCache = null;
 
+	// For conversions to String and Number
 	toString() {
 		return `〈${this.components.join(", ")}〉`;
 	}
@@ -31,6 +33,7 @@ class Vector {
 		return components;
 	}
 
+	/** Returns the dot product of this vector with another vector */
 	dot(other) {
 		if (this.components.length !== other.components.length)
 			throw new Error("Vectors must have the same number of components");
@@ -40,6 +43,7 @@ class Vector {
 		return result;
 	}
 
+	/** Returns the sum of this vector and another vector */
 	plus(other) {
 		if (this.components.length !== other.components.length)
 			throw new Error("Vectors must have the same number of components");
@@ -55,20 +59,24 @@ class Vector {
 		return this.magnitudeCache;
 	}
 
+	/** Returns a new vector that is this vector scaled by a factor */
 	scale(factor) {
 		let newComponents = this.components.map((component) => component * factor);
 		return new Vector(newComponents);
 	}
 
+	/** Returns a new vector that is the normalized version of this vector */
 	normalize() {
 		return this.scale(1 / this.magnitude);
 	}
 
+	/** Returns a copy of this vector */
 	clone() {
 		return new Vector([...this.components]);
 	}
 }
 
+/** A matrix of any size */
 class Matrix {
 	constructor(rows) {
 		this.rows = rows;
@@ -77,6 +85,7 @@ class Matrix {
 	rows = [[0]];
 	columnsCache = null;
 
+	// For String conversions
 	toString() {
 		return this.rows
 			.map(
@@ -114,10 +123,10 @@ class Matrix {
 		// I know it's "bad practice" to modify a buit-in prototype
 		// but this is a convenient way to edit the matrix
 		columns.push = function (column) {
-            for (let i = 0; i < self.rows.length; i++) {
+			for (let i = 0; i < self.rows.length; i++) {
 				self.rows[i].push(column[i]);
-            }
-            self.columnsCache = null;
+			}
+			self.columnsCache = null;
 		};
 		this.columnsCache = columns;
 		return columns;
@@ -134,11 +143,12 @@ class Matrix {
 		this.columnsCache.push = function (column) {
 			for (let i = 0; i < this.length; i++) {
 				self.rows[i].push(column[i]);
-            }
-            self.columnsCache = null;
+			}
+			self.columnsCache = null;
 		};
 	}
 
+	/** Creates a matrix from an array of column vectors */
 	static from(vectors) {
 		let rows = [];
 		for (let vector of vectors) {
@@ -150,6 +160,7 @@ class Matrix {
 		return new Matrix(rows);
 	}
 
+	/** Multiplies this matrix by a vector on its right */
 	timesVector(vector) {
 		if (!(vector instanceof Vector)) {
 			throw new Error("Argument must be a Vector");
@@ -164,20 +175,22 @@ class Matrix {
 		return new Vector(result);
 	}
 
+	/** Multiplies this matrix by another matrix on its right */
 	timesMatrix(other) {
 		if (!(other instanceof Matrix)) {
 			throw new Error("Argument must be a Matrix");
-        }
+		}
 		if (this.columns.length !== other.rows.length) {
 			throw new Error("Matrix columns must match other matrix rows");
-        }
-        let resultVectors = [];
+		}
+		let resultVectors = [];
 		for (let column of other.columns) {
-            resultVectors.push(this.timesVector(new Vector(column)));
-        }
+			resultVectors.push(this.timesVector(new Vector(column)));
+		}
 		return Matrix.from(resultVectors);
 	}
 
+	/** Multiplies this matrix by a vector or another matrix on its right */
 	times(other) {
 		if (other instanceof Vector) {
 			return this.timesVector(other);
@@ -188,11 +201,13 @@ class Matrix {
 		throw new Error("Argument must be a Vector or Matrix");
 	}
 
+	/** Returns a new matrix that is this matrix scaled by a factor */
 	scale(factor) {
 		let newRows = this.rows.map((row) => row.map((value) => value * factor));
 		return new Matrix(newRows);
 	}
 
+	/** Returns a new matrix that is the sum of this matrix and another matrix */
 	plus(other) {
 		if (!(other instanceof Matrix))
 			throw new Error("Argument must be a Matrix");
@@ -209,6 +224,24 @@ class Matrix {
 		return Matrix.from(newVectors);
 	}
 
+	/** Returns this matrix's inverse if it's a 2x2 matrix */
+	invert2x2() {
+		if (this.rows.length !== 2 || this.columns.length !== 2) {
+			throw new Error("Matrix must be 2x2 to invert");
+		}
+		const [[a, b], [c, d]] = this.rows;
+		const det = a * d - b * c;
+		if (det === 0) {
+			throw new Error("Matrix is singular and cannot be inverted");
+		}
+		const invDet = 1 / det;
+		return new Matrix([
+			[d, -b],
+			[-c, a],
+		]).scale(invDet);
+	}
+
+	/** Creates an identity matrix of given size */
 	static identity(size) {
 		let rows = [];
 		for (let i = 0; i < size; i++) {
@@ -222,6 +255,55 @@ class Matrix {
 	}
 }
 
-class Lattice {}
+/** A 2D lattice defined by two basis vectors */
+class Lattice2 {
+	constructor(v1, v2) {
+		this.v1 = v1;
+		this.v2 = v2;
+	}
 
-export { Vector, Matrix, Lattice };
+	v1 = new Vector([1, 0]);
+	v2 = new Vector([0, 1]);
+
+	// For String conversions
+	toString() {
+		return `Lattice2(${this.v1}, ${this.v2})`;
+	}
+
+	/** Checks if a vector is included in the lattice */
+	includes(vector, tol = 1e-6) {
+		let matrix = Matrix.from([this.v1, this.v2]).invert2x2(),
+			coords = matrix.times(vector);
+		return (
+			Math.abs(coords.components[0] - Math.round(coords.components[0])) < tol &&
+			Math.abs(coords.components[1] - Math.round(coords.components[1])) < tol
+		);
+	}
+
+	/** Returns the angle between the two basis vectors */
+	angle() {
+		return Math.acos(
+			this.v1.dot(this.v2) / (this.v1.magnitude * this.v2.magnitude)
+		);
+	}
+
+	/** Returns the type of lattice, determined by its unit cell */
+	type(tol = 1e-6) {
+		const a = this.v1.magnitude,
+			b = this.v2.magnitude,
+			angle = this.angle();
+		if (Math.abs(a - b) < tol) {
+			if (Math.abs(angle - Math.PI / 2) < tol) return "square";
+			if (
+				Math.abs(angle - Math.PI / 3) < tol ||
+				Math.abs(angle - (2 * Math.PI) / 3) < tol
+			)
+				return "hexagonal";
+			return "rhombic";
+		}
+		if (Math.abs(angle - Math.PI / 2) < tol) return "rectangular";
+		return "oblique";
+	}
+}
+
+export { Vector, Matrix, Lattice2 };

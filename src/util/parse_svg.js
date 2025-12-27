@@ -1,7 +1,7 @@
 import { BezierCurve, BezierSpline } from "./beziers.js";
 
 /** Used to convert between SVG strings and BezierSplines
- * Most, but not all, SVG elements are supported. See toBeziers() for details.
+ * Most, but not all, SVG elements are supported. See `toBeziers()` for details.
  */
 class SVG {
 	constructor(svgString) {
@@ -19,7 +19,7 @@ class SVG {
 		return this.string;
 	}
 
-	/** Parses the SVG string into this.dom
+	/** Parses the SVG string into `this.dom`
 	 * Automatically runs at construction
 	 */
 	parse() {
@@ -58,10 +58,12 @@ class SVG {
 
 				// Add attributes
 				let attributes = tag.match(/\w+=["'][^"']*["']/g) ?? [];
-				if (attributes.length > 0) stack[stack.length - 1].attributes = {};
+				if (attributes.length > 0)
+					stack[stack.length - 1].attributes = {};
 				for (let attribute of attributes) {
 					let [attrName, attrVal] = attribute.split("=");
-					stack[stack.length - 1].attributes[attrName] = attrVal.slice(1, -1);
+					stack[stack.length - 1].attributes[attrName] =
+						attrVal.slice(1, -1);
 				}
 			}
 			if (ends.has(tag)) stack.pop();
@@ -78,8 +80,9 @@ class SVG {
 					parent.children[parent.children.length - 1].attributes = {};
 				for (let attribute of attributes) {
 					let [attrName, attrVal] = attribute.split("=");
-					parent.children[parent.children.length - 1].attributes[attrName] =
-						attrVal.slice(1, -1);
+					parent.children[parent.children.length - 1].attributes[
+						attrName
+					] = attrVal.slice(1, -1);
 				}
 			}
 		}
@@ -98,9 +101,9 @@ class SVG {
 		return splines;
 	}
 
-	/** Creates an SVG object from a list of BezierSplines */
+	/** Creates an SVG object from a list of `BezierSpline`s */
 	static from(splines) {
-		let output = `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">`;
+		let output = `<svg xmlns="http://www.w3.org/2000/svg" width="100vw" height="100vh">`;
 		for (let spline of splines) {
 			output +=
 				`<path stroke="black" fill="none" stroke-width="2" ` +
@@ -139,10 +142,10 @@ function processElement(element, splines) {
 				p4 = [x, y + height];
 			splines.push(
 				new BezierSpline([
-					new BezierCurve([p1, p1, p2, p2]),
-					new BezierCurve([p2, p2, p3, p3]),
-					new BezierCurve([p3, p3, p4, p4]),
-					new BezierCurve([p4, p4, p1, p1]),
+					lineToBezier(p1, p2),
+					lineToBezier(p2, p3),
+					lineToBezier(p3, p4),
+					lineToBezier(p4, p1),
 				])
 			);
 			break;
@@ -193,12 +196,10 @@ function processElement(element, splines) {
 				y2 = parseFloat(element.attributes.y2);
 			splines.push(
 				new BezierSpline([
-					new BezierCurve([
-						[x1, y1],
+					lineToBezier(
 						[x1, y1],
 						[x2, y2],
-						[x2, y2],
-					]),
+					)
 				])
 			);
 			break;
@@ -211,12 +212,10 @@ function processElement(element, splines) {
 			let shapeCurves = [];
 			for (let i = 0; i < shapePoints.length - 1; i++) {
 				shapeCurves.push(
-					new BezierCurve([
+					lineToBezier(
 						shapePoints[i],
-						shapePoints[i],
-						shapePoints[i + 1],
-						shapePoints[i + 1],
-					])
+						shapePoints[i + 1]
+					)
 				);
 			}
 			splines.push(new BezierSpline(shapeCurves));
@@ -230,12 +229,10 @@ function processElement(element, splines) {
 			let curves = [];
 			for (let i = 0; i < points.length; i++) {
 				curves.push(
-					new BezierCurve([
-						points[i],
+					lineToBezier(
 						points[i],
 						points[(i + 1) % points.length],
-						points[(i + 1) % points.length],
-					])
+					)
 				);
 			}
 			splines.push(new BezierSpline(curves));
@@ -243,11 +240,12 @@ function processElement(element, splines) {
 		case "path":
 			// SVG path to BezierSpline
 			let tokens = element.attributes.d.trim().split(/\s+/);
-			splines.push(new BezierSpline(pathToBeziers(tokens)));
+			let pathSplines = pathToBeziers(tokens);
+			if(pathSplines.length > 0) splines.push(new BezierSpline(pathSplines));
 	}
 }
 
-/** Converts a tokenized version of the d attribute to an array of BezierSplines */
+/** Converts a tokenized version of the `d` attribute to an array of `BezierSpline`s */
 function pathToBeziers(tokens) {
 	let pathCurves = [],
 		currentPos = [0, 0],
@@ -256,7 +254,10 @@ function pathToBeziers(tokens) {
 		let command = tokens[i];
 		switch (command) {
 			case "M":
-				currentPos = [parseFloat(tokens[i + 1]), parseFloat(tokens[i + 2])];
+				currentPos = [
+					parseFloat(tokens[i + 1]),
+					parseFloat(tokens[i + 2]),
+				];
 				i += 3;
 				break;
 			case "m":
@@ -273,7 +274,10 @@ function pathToBeziers(tokens) {
 						[parseFloat(tokens[i + 5]), parseFloat(tokens[i + 6])],
 					])
 				);
-				currentPos = [parseFloat(tokens[i + 5]), parseFloat(tokens[i + 6])];
+				currentPos = [
+					parseFloat(tokens[i + 5]),
+					parseFloat(tokens[i + 6]),
+				];
 				i += 7;
 				break;
 			case "c":
@@ -313,22 +317,35 @@ function pathToBeziers(tokens) {
 						[parseFloat(tokens[i + 3]), parseFloat(tokens[i + 4])],
 					])
 				);
-				currentPos = [parseFloat(tokens[i + 3]), parseFloat(tokens[i + 4])];
+				currentPos = [
+					parseFloat(tokens[i + 3]),
+					parseFloat(tokens[i + 4]),
+				];
 				i += 5;
 				break;
 			case "l":
-				tokens[i + 1] = (parseFloat(tokens[i + 1]) + currentPos[0]).toString();
-				tokens[i + 2] = (parseFloat(tokens[i + 2]) + currentPos[1]).toString();
+				tokens[i + 1] = (
+					parseFloat(tokens[i + 1]) + currentPos[0]
+				).toString();
+				tokens[i + 2] = (
+					parseFloat(tokens[i + 2]) + currentPos[1]
+				).toString();
 			case "L":
+				if(currentPos[0] === parseFloat(tokens[i + 1]) && currentPos[1] === parseFloat(tokens[i + 2])){
+					// Skip zero-length line segments
+					i += 3;
+					break;
+				}
 				pathCurves.push(
-					new BezierCurve([
-						currentPos,
+					lineToBezier(
 						currentPos,
 						[parseFloat(tokens[i + 1]), parseFloat(tokens[i + 2])],
-						[parseFloat(tokens[i + 1]), parseFloat(tokens[i + 2])],
-					])
+					)
 				);
-				currentPos = [parseFloat(tokens[i + 1]), parseFloat(tokens[i + 2])];
+				currentPos = [
+					parseFloat(tokens[i + 1]),
+					parseFloat(tokens[i + 2]),
+				];
 				i += 3;
 				break;
 			case "Q":
@@ -338,8 +355,10 @@ function pathToBeziers(tokens) {
 					new BezierCurve([
 						currentPos,
 						[
-							currentPos[0] / 3 + (2 * parseFloat(tokens[i + 1])) / 3,
-							currentPos[1] / 3 + (2 * parseFloat(tokens[i + 2])) / 3,
+							currentPos[0] / 3 +
+								(2 * parseFloat(tokens[i + 1])) / 3,
+							currentPos[1] / 3 +
+								(2 * parseFloat(tokens[i + 2])) / 3,
 						],
 						[
 							parseFloat(tokens[i + 1]) / 3 +
@@ -350,7 +369,10 @@ function pathToBeziers(tokens) {
 						[parseFloat(tokens[i + 3]), parseFloat(tokens[i + 4])],
 					])
 				);
-				currentPos = [parseFloat(tokens[i + 3]), parseFloat(tokens[i + 4])];
+				currentPos = [
+					parseFloat(tokens[i + 3]),
+					parseFloat(tokens[i + 4]),
+				];
 				i += 5;
 				break;
 			case "q":
@@ -375,45 +397,69 @@ function pathToBeziers(tokens) {
 				i += 5;
 				break;
 			case "h":
-				tokens[i + 1] = (parseFloat(tokens[i + 1]) + currentPos[0]).toString();
+				tokens[i + 1] = (
+					parseFloat(tokens[i + 1]) + currentPos[0]
+				).toString();
 			case "H":
 				pathCurves.push(
-					new BezierCurve([
+					lineToBezier(
 						currentPos,
-						currentPos,
-						[currentPos[0] + parseFloat(tokens[i + 1]), currentPos[1]],
-						[currentPos[0] + parseFloat(tokens[i + 1]), currentPos[1]],
-					])
+						[
+							currentPos[0] + parseFloat(tokens[i + 1]),
+							currentPos[1],
+						],
+					)
 				);
-				currentPos = [currentPos[0] + parseFloat(tokens[i + 1]), currentPos[1]];
+				currentPos = [
+					currentPos[0] + parseFloat(tokens[i + 1]),
+					currentPos[1],
+				];
 				i += 2;
 				break;
 			case "v":
-				tokens[i + 2] = (parseFloat(tokens[i + 2]) + currentPos[1]).toString();
+				tokens[i + 2] = (
+					parseFloat(tokens[i + 2]) + currentPos[1]
+				).toString();
 			case "V":
 				pathCurves.push(
-					new BezierCurve([
-						currentPos,
-						currentPos,
-						[currentPos[0], currentPos[1] + parseFloat(tokens[i + 2])],
-						[currentPos[0], currentPos[1] + parseFloat(tokens[i + 2])],
+					lineToBezier(currentPos, [
+						currentPos[0],
+						currentPos[1] + parseFloat(tokens[i + 2]),
 					])
 				);
-				currentPos = [currentPos[0], currentPos[1] + parseFloat(tokens[i + 2])];
+				currentPos = [
+					currentPos[0],
+					currentPos[1] + parseFloat(tokens[i + 2]),
+				];
 				i += 2;
 				break;
 			case "Z":
 			case "z":
 				pathCurves.push(
-					new BezierCurve([currentPos, currentPos, startPos, startPos])
+					lineToBezier(
+						currentPos,
+						startPos,
+					)
 				);
 				break;
 			default:
-				throw new Error(`Invalid or unsupported SVG path command: ${command}`);
+				throw new Error(
+					`Invalid or unsupported SVG path command: ${command}`
+				);
 		}
 		if (i === 0) startPos = currentPos;
 	}
 	return pathCurves;
+}
+
+/** Linearly interpolates between two points a and b by a factor of t */
+function lerp(a, b, t) {
+	return [(1 - t) * a[0] + t * b[0], (1 - t) * a[1] + t * b[1]];
+}
+
+/** Converts a line defined by two points to a Bezier curve */
+function lineToBezier(p1, p2) {
+	return new BezierCurve([p1, lerp(p1, p2, 1 / 3), lerp(p1, p2, 2 / 3), p2]);
 }
 
 export { SVG };
