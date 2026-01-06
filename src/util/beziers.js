@@ -12,6 +12,11 @@ function distance(a, b) {
 
 /** Samples points along a curve and returns them as an array */
 function sample(curve, sampleCount) {
+	if (sample.cache[sampleCount] === undefined)
+		sample.cache[sampleCount] = new Map();
+	else if (sample.cache[sampleCount].has(curve))
+		return sample.cache[sampleCount].get(curve);
+
 	// Samples sampleCount equidistant points along a curve parametrized between 0 and 1.
 
 	// First, naively get sampleCount points with equidistant t values, and
@@ -29,18 +34,28 @@ function sample(curve, sampleCount) {
 		naivePoints.push(current);
 	} // At this point, lengthCur approximates the total length of the curve.
 
-	// sampleCountext, get sampleCount equidistant points by lerping between the points with the closest length above and below a chosen target length.
+	// sampleCountext, get sampleCount equidistant points by lerping between the points with the
+	// closest length above and below a chosen target length. While these aren't truly equidistant,
+	// they are approximately so, which is good enough for our purposes.
 	for (let s = 0; s < sampleCount; s++) {
-		let targetLength = (s / sampleCount) * lengthCur; // s sampleCountths of the total length
-		let i = lengths.findIndex((j) => j > targetLength); // Index of closest point with length > targetLength
-		i -= 1; // Index of closest point with length <= targetLength
-		let t = (targetLength - lengths[i]) / (lengths[i + 1] - lengths[i]); // What percentage of the distance between the points to travel
-		let point = lerp(naivePoints[i], naivePoints[i + 1], t);
+		let targetLength = (s / sampleCount) * lengthCur;
+		let closestIndex = lengths.findIndex((j) => j > targetLength);
+		closestIndex -= 1;
+		let t =
+			(targetLength - lengths[closestIndex]) /
+			(lengths[closestIndex + 1] - lengths[closestIndex]);
+		let point = lerp(
+			naivePoints[closestIndex],
+			naivePoints[closestIndex + 1],
+			t
+		);
 		samplePoints.push(point);
 	}
 
+	sample.cache[sampleCount].set(curve, samplePoints);
 	return samplePoints;
 }
+sample.cache = {};
 
 /** Compares two curves by sampling points along them and checking if they are close enough */
 function compare(curveA, curveB, sampleCount = 100, tol = 0.01) {
@@ -84,6 +99,7 @@ class BezierCurve {
 		this.controls = controls;
 	}
 
+	/** Gets a point on the curve at parameter t (0 <= t <= 1) */
 	at(t) {
 		let p01 = lerp(this.controls[0], this.controls[1], t);
 		let p12 = lerp(this.controls[1], this.controls[2], t);
@@ -93,6 +109,7 @@ class BezierCurve {
 		return lerp(p012, p123, t);
 	}
 
+	/** Compares this curve with another curve */
 	compare(other, sampleCount = 100, tol = 0.01) {
 		return compare(
 			new BezierSpline([this]),
@@ -102,6 +119,12 @@ class BezierCurve {
 		);
 	}
 
+	/** Gets the midpoint of the curve's control points */
+	getMidpoint(sampleCount = 100) {
+		return getMidpoint(new BezierSpline([this]), sampleCount);
+	}
+
+	/** Applies a transformation to the curve */
 	transform(transformation) {
 		let newControls = [];
 		for (let control of this.controls) {
@@ -120,6 +143,7 @@ class BezierSpline {
 		this.curveCount = beziers.length;
 	}
 
+	/** Gets a point on the spline at parameter t (0 <= t <= 1) */
 	at(t) {
 		let i;
 		if (t === 0) {
@@ -132,10 +156,17 @@ class BezierSpline {
 		return curve.at(t - i);
 	}
 
+	/** Compares this spline with another spline */
 	compare(other, sampleCount = 100, tol = 0.01) {
 		return compare(this, other, sampleCount, tol);
 	}
 
+	/** Gets the midpoint of the spline's control points */
+	getMidpoint(sampleCount = 100) {
+		return getMidpoint(this, sampleCount);
+	}
+
+	/** Applies a transformation to the spline */
 	transform(transformation) {
 		let newBeziers = [];
 		for (let bezier of this.beziers) {
@@ -144,5 +175,21 @@ class BezierSpline {
 		return new BezierSpline(newBeziers);
 	}
 }
+
+/** Gets the midpoint of a Bezier spline's control points */
+function getMidpoint(spline, sampleCount = 100) {
+	if (getMidpoint.cache.has(spline)) {
+		return getMidpoint.cache.get(spline);
+	}
+	let total = [0, 0];
+	for (let point of sample(spline, sampleCount)) {
+		total[0] += point[0];
+		total[1] += point[1];
+	}
+	let midpoint = new Vector(total).scale(1 / sampleCount);
+	getMidpoint.cache.set(spline, midpoint);
+	return midpoint;
+}
+getMidpoint.cache = new Map();
 
 export { BezierCurve, BezierSpline };

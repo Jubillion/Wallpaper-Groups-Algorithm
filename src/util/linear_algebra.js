@@ -1,55 +1,54 @@
 /** A vector of any size */
 class Vector {
 	constructor(components) {
-		this.components = components;
-		this.dimension = this.components.length;
+		this._components = components;
 	}
-
-	dimension = 0;
-	components = [0];
+	_components = [0];
 	magnitudeCache = null;
 
 	// For conversions to String and Number
 	toString() {
-		return `〈${this.components.join(", ")}〉`;
+		return `〈${this._components.join(", ")}〉`;
 	}
 	valueOf() {
 		return this.magnitude;
 	}
 
 	set components(newComponents) {
-		this.components = newComponents;
+		this._components = newComponents;
 		this.magnitudeCache = null;
-		this.dimension = newComponents.length;
 	}
 	get components() {
-		components = [...this.components];
-		let self = this;
+		let components = [...this._components],
+			self = this;
 		components.push = function (component) {
-			self.components.push(component);
+			self._components.push(component);
 			self.magnitudeCache = null;
-			self.dimension = self.components.length;
 		};
 		return components;
 	}
 
+	get dimension() {
+		return this._components.length;
+	}
+
 	/** Returns the dot product of this vector with another vector */
 	dot(other) {
-		if (this.components.length !== other.components.length)
+		if (this._components.length !== other._components.length)
 			throw new Error("Vectors must have the same number of components");
 		let result = 0;
-		for (let i = 0; i < this.components.length; i++)
-			result += this.components[i] * other.components[i];
+		for (let i = 0; i < this._components.length; i++)
+			result += this._components[i] * other._components[i];
 		return result;
 	}
 
 	/** Returns the sum of this vector and another vector */
 	plus(other) {
-		if (this.components.length !== other.components.length)
+		if (this._components.length !== other._components.length)
 			throw new Error("Vectors must have the same number of components");
 		let result = [];
-		for (let i = 0; i < this.components.length; i++)
-			result.push(this.components[i] + other.components[i]);
+		for (let i = 0; i < this._components.length; i++)
+			result.push(this._components[i] + other._components[i]);
 		return new Vector(result);
 	}
 
@@ -61,7 +60,9 @@ class Vector {
 
 	/** Returns a new vector that is this vector scaled by a factor */
 	scale(factor) {
-		let newComponents = this.components.map((component) => component * factor);
+		let newComponents = this._components.map(
+			(component) => component * factor
+		);
 		return new Vector(newComponents);
 	}
 
@@ -72,7 +73,7 @@ class Vector {
 
 	/** Returns a copy of this vector */
 	clone() {
-		return new Vector([...this.components]);
+		return new Vector(this._components.flat());
 	}
 }
 
@@ -165,7 +166,7 @@ class Matrix {
 		if (!(vector instanceof Vector)) {
 			throw new Error("Argument must be a Vector");
 		}
-		if (this.columns[0].length !== vector.components.length) {
+		if (this.columns.length !== vector.dimension) {
 			throw new Error("Matrix columns must match vector components");
 		}
 		let result = [];
@@ -203,7 +204,9 @@ class Matrix {
 
 	/** Returns a new matrix that is this matrix scaled by a factor */
 	scale(factor) {
-		let newRows = this.rows.map((row) => row.map((value) => value * factor));
+		let newRows = this.rows.map((row) =>
+			row.map((value) => value * factor)
+		);
 		return new Matrix(newRows);
 	}
 
@@ -267,17 +270,27 @@ class Lattice2 {
 
 	// For String conversions
 	toString() {
-		return `Lattice2(${this.v1}, ${this.v2})`;
+		return `Lattice2
+	${this.v1}
+	${this.v2}`;
+	}
+
+	/** Gets the coordinates of a vector in the lattice basis */
+	coords(vector) {
+		let matrix = Matrix.from([this.v1, this.v2]).invert2x2();
+		return matrix.times(vector);
 	}
 
 	/** Checks if a vector is included in the lattice */
 	includes(vector, tol = 1e-6) {
-		let matrix = Matrix.from([this.v1, this.v2]).invert2x2(),
-			coords = matrix.times(vector);
-		return (
-			Math.abs(coords.components[0] - Math.round(coords.components[0])) < tol &&
-			Math.abs(coords.components[1] - Math.round(coords.components[1])) < tol
-		);
+		let coords = this.coords(vector);
+		let xError = Math.abs(
+				coords.components[0] - Math.round(coords.components[0])
+			),
+			yError = Math.abs(
+				coords.components[1] - Math.round(coords.components[1])
+			);
+		return xError < tol && yError < tol;
 	}
 
 	/** Returns the angle between the two basis vectors */
@@ -288,7 +301,7 @@ class Lattice2 {
 	}
 
 	/** Returns the type of lattice, determined by its unit cell */
-	type(tol = 1e-6) {
+	getType(tol = 1e-6) {
 		const a = this.v1.magnitude,
 			b = this.v2.magnitude,
 			angle = this.angle();
@@ -303,6 +316,22 @@ class Lattice2 {
 		}
 		if (Math.abs(angle - Math.PI / 2) < tol) return "rectangular";
 		return "oblique";
+	}
+
+	/** Reduces the lattice to its shortest two basis vectors */
+	reduce() {
+		let u = this.v1,
+			v = this.v2;
+		if (v.magnitude > u.magnitude) {
+			[u, v] = [v, u];
+		}
+		while (v.magnitude < u.magnitude) {
+			let q = Math.round(u.dot(v.scale(1 / v.magnitude ** 2)));
+			let r = u.plus(v.scale(-q));
+			u = v;
+			v = r;
+		}
+		return new Lattice2(u, v);
 	}
 }
 

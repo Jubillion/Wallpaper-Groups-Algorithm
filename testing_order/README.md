@@ -21,7 +21,7 @@ This file is the input and describes the symmetries of all of the groups. The sy
 * `g2c`: Glide 1 (across the) Center; a second glide parallel to either `m1c` or `m2c` above. Cannot exist without `g1c`.
 * `g1s`: Glide 1 Star-shaped; a set of glides parallel to the mirrors in `m1s`. Unique to `p6m`.
 
-## `find_order.js`
+## `create_tree.js`
 
 This file takes the input from `groups.json` and find the best order to test for the symmetries, which it does by creating a binary tree and trying to make it as symmetrical as possible. It outputs this order to `tree.json`.
 

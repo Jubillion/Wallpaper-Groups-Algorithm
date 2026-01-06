@@ -6,12 +6,14 @@ class Transformation {
 		this.matrix = matrix;
 	}
 
+	matrix = Matrix.identity(3);
+
 	apply(vector) {
-		vector = vector.clone();
-		vector.components.push(1);
-		vector = this.matrix.times(vector);
-		vector = new Vector(vector.components.slice(0, -1));
-		return vector;
+		let vector2 = vector.clone();
+		vector2.components.push(1);
+		vector2 = this.matrix.times(vector2);
+		vector2 = new Vector(vector2.components.slice(0, -1));
+		return vector2;
 	}
 
 	then(other) {
@@ -24,56 +26,13 @@ class Transformation {
 class Translation extends Transformation {
 	constructor(translationVector) {
 		const length = translationVector.dimension;
-		translationVector = translationVector.clone();
-		translationVector.components.push(1);
+		let translationVector2 = translationVector.clone();
+		translationVector2.components.push(1);
 		let matrix = Matrix.identity(length);
 		matrix.rows.push(Array(length).fill(0));
-		matrix.columns.push(translationVector.components);
-		
-		super(matrix);
-		super.matrix = matrix;
-	}
-}
-
-/** A reflection represented by a normal vector and an optional initial point */
-class Reflection extends Transformation {
-	constructor(normal, initialPoint = null) {
-		let matrix;
-		if (initialPoint === null) {
-			normal = normal.clone();
-			matrix = Matrix.identity(normal.dimension);
-			let vectors = [];
-			for (let i = 0; i < normal.dimension; i++)
-				vectors.push(normal.scale(normal.components[i]));
-			matrix = matrix.plus(Matrix.from(vectors).scale(-2 / normal.dot(normal)));
-			matrix.rows.push(Array(normal.dimension).fill(0));
-			matrix.columns.push(Array(normal.dimension).fill(0).concat([1]));
-		} else {
-			matrix = new Translation(initialPoint.scale(-1))
-				.then(new Reflection(normal))
-				.then(new Translation(initialPoint)).matrix;
-		}
+		matrix.columns.push(translationVector2.components);
 
 		super(matrix);
-		super.matrix = matrix;
-	}
-}
-
-/** A glide reflection in 2D represented by a displacement, a normal vector, and an optional initial point */
-class Glide2d extends Transformation {
-	constructor(displacement, normal, initialPoint = 0) {
-		normal = normal.normalize();
-		const rot90 = new Matrix([
-			[0, -1],
-			[1, 0],
-		]);
-		const displacementVector = rot90.times(normal).scale(displacement);
-		let matrix = new Reflection(normal, initialPoint).then(
-			new Translation(displacementVector)
-		).matrix;
-
-		super(matrix);
-		super.matrix = matrix;
 	}
 }
 
@@ -94,7 +53,45 @@ class Rotation2d extends Transformation {
 		}
 
 		super(matrix);
-		super.matrix = matrix;
+	}
+}
+
+/** A reflection represented by a normal vector and an optional initial point */
+class Reflection extends Transformation {
+	constructor(normal, initialPoint = null) {
+		let matrix;
+		if (initialPoint === null) {
+			let normal2 = normal.clone();
+			matrix = Matrix.identity(normal2.dimension);
+			let vectors = [];
+			for (let i = 0; i < normal2.dimension; i++)
+				vectors.push(normal2.scale(normal2.components[i]));
+			matrix = matrix.plus(
+				Matrix.from(vectors).scale(-2 / normal2.magnitude ** 2)
+			);
+			matrix.rows.push(Array(normal2.dimension).fill(0));
+			matrix.columns.push(Array(normal2.dimension).fill(0).concat([1]));
+		} else {
+			matrix = new Translation(initialPoint.scale(-1))
+				.then(new Reflection(normal))
+				.then(new Translation(initialPoint)).matrix;
+		}
+
+		super(matrix);
+	}
+}
+
+/** A glide reflection in 2D represented by a displacement, a normal vector, and an optional initial point */
+class Glide2d extends Transformation {
+	constructor(displacement, normal, initialPoint = 0) {
+		let normal2 = normal.normalize();
+		const ROT90 = new Rotation2d(Math.PI / 2);
+		const displacementVector = ROT90.apply(normal2).scale(displacement);
+		let matrix = new Reflection(normal2, initialPoint).then(
+			new Translation(displacementVector)
+		).matrix;
+
+		super(matrix);
 	}
 }
 
