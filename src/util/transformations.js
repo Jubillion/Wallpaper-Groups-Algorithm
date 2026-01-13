@@ -83,7 +83,7 @@ class Reflection extends Transformation {
 
 /** A glide reflection in 2D represented by a displacement, a normal vector, and an optional initial point */
 class Glide2d extends Transformation {
-	constructor(displacement, normal, initialPoint = 0) {
+	constructor(displacement, normal, initialPoint = null) {
 		let normal2 = normal.normalize();
 		const ROT90 = new Rotation2d(Math.PI / 2);
 		const displacementVector = ROT90.apply(normal2).scale(displacement);
