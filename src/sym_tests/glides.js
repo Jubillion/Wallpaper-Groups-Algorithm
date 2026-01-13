@@ -53,7 +53,7 @@ function getGlide(splines, normal, tol = 0.01) {
 	return checkPair(candidates, smallestPair, normal, tol);
 }
 
-// For that pair, we generate all combinations of picking one element from each class in the
+// For the smallest pair, we generate all combinations of picking one element from each class in the
 // pair. If one of them yields a valid glide symmetry for the entire wallpaper, we return
 // true.
 /** Checks if a pair of equivalence classes yields a valid glide symmetry for the wallpaper */
@@ -70,6 +70,7 @@ function checkPair(pairs, pair, normal, tol = 0.01) {
 				.plus(splineB.getMidpoint().scale(-1)).magnitude,
 			glide1 = new Glide2d(magnitude, normal, midpoint),
 			glide2 = new Glide2d(-magnitude, normal, midpoint);
+		let works = true;
 		for (let test of pairs) {
 			let ref1 = glide1.apply(test[0][0].getMidpoint()).scale(-1),
 				ref2 = glide2.apply(test[0][0].getMidpoint()).scale(-1);
@@ -79,11 +80,15 @@ function checkPair(pairs, pair, normal, tol = 0.01) {
 						s.getMidpoint().plus(ref1).magnitude <= tol ||
 						s.getMidpoint().plus(ref2).magnitude <= tol
 				)
-			)
-				return false;
+			) {
+				works = false;
+				break;
+			};
 		}
+		if (!works) continue;
+		return true;
 	}
-	return true;
+	return false;
 }
 
 export { getGlide };
