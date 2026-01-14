@@ -16,9 +16,9 @@ This file is the input and describes the symmetries of all of the groups. The sy
 * `m2c`: Mirror 2 (across the) Center; a second mirror from either (0,0) to (1,1) or from (1,0) to (0,1). Cannot exist without `m1c`.
 * `m1s`: Mirror 1 Star-shaped; a set of mirrors that, along with `m1c`, create two six-sided stars. Unique to `p3m1` and `p6m`.
 * `g1`: Glide 1; a singular glide parallel to either of the basis vectors of the lattice.
+* `g2`: Glide 1; a second glide parallel to either of the basis vectors of the lattice. Cannot exist without `g1`.
 * `g1c`: Glide 1 (across the) Center; a singular glide parallel to either `m1c` or `m2c` above.
-* `g1c`: Glide 1 (across the) Center; a singular glide parallel to either `m1c` or `m2c` above.
-* `g2c`: Glide 1 (across the) Center; a second glide parallel to either `m1c` or `m2c` above. Cannot exist without `g1c`.
+* `g2c`: Glide 2 (across the) Center; a second glide parallel to either `m1c` or `m2c` above. Cannot exist without `g1c`.
 * `g1s`: Glide 1 Star-shaped; a set of glides parallel to the mirrors in `m1s`. Unique to `p6m`.
 
 ## `create_tree.js`

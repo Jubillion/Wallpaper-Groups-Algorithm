@@ -1,6 +1,5 @@
 import { areEquivalent, getClasses } from "./translations.js";
 import { Reflection, Glide2d } from "../util/transformations.js";
-import { IS_REFLECTION } from "../main.js";
 
 // First, we get pairs of equivalence classes that might be made to match after a glide
 // with some translation/direction. These pairs are exclusive of each other. The classes
@@ -36,6 +35,8 @@ function getCandidates(splines, normal, tol = 0.01) {
 
 // Next, we iterate over one of the pairs and look for one that yields a valid glide symmetry for
 // the entire wallpaper.
+/** Returned by `getGlide` if a glide ends up being a reflection */
+const IS_REFLECTION = Symbol("is reflection");
 /** Finds if a glide symmetry exists among a list of Bezier splines within a given tolerance
  * and normal vector
  */
@@ -91,4 +92,4 @@ function checkPair(pairs, pair, normal, tol = 0.01) {
 	return false;
 }
 
-export { getGlide };
+export { getGlide, IS_REFLECTION };

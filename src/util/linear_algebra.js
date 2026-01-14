@@ -281,6 +281,12 @@ class Lattice2 {
 		return matrix.times(vector);
 	}
 
+	/** Gets a vector with the coordinates in the lattice basis */
+	vector(coords) {
+		let matrix = Matrix.from([this.v1, this.v2]);
+		return matrix.times(coords);
+	}
+
 	/** Checks if a vector is included in the lattice */
 	includes(vector, tol = 1e-6) {
 		let coords = this.coords(vector);

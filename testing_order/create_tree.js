@@ -38,6 +38,7 @@ for (let shape in symmetries) {
 	tree[shape] = optimizeRecursively(symmetries[shape]);
 }
 Bun.write("./testing_order/tree.json", JSON.stringify(tree, null, 4));
+Bun.write("./src/sym_tests/tree.json", JSON.stringify(tree, null, 4));
 
 /** Returns a tree (or partial tree) from an object with symmetries */
 function optimizeRecursively(symmetries) {

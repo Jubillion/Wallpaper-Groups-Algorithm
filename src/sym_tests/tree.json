@@ -1,0 +1,123 @@
+{
+    "oblique": {
+        "symmetry": "r2",
+        "present": "p2",
+        "absent": "p1"
+    },
+    "rectangular": {
+        "symmetry": "m1",
+        "present": {
+            "symmetry": "g1",
+            "present": "pmg",
+            "absent": {
+                "symmetry": "m2",
+                "present": "pmm",
+                "absent": "pm"
+            }
+        },
+        "absent": {
+            "symmetry": "g1",
+            "present": {
+                "symmetry": "r2",
+                "present": "pgg",
+                "absent": "pg"
+            },
+            "absent": {
+                "symmetry": "r2",
+                "present": "p2",
+                "absent": "p1"
+            }
+        }
+    },
+    "rhombic": {
+        "symmetry": "m1c",
+        "present": {
+            "symmetry": "m2c",
+            "present": "cmm",
+            "absent": "cm"
+        },
+        "absent": {
+            "symmetry": "r2",
+            "present": "p2",
+            "absent": "p1"
+        }
+    },
+    "square": {
+        "symmetry": "m1",
+        "present": {
+            "symmetry": "m2",
+            "present": {
+                "symmetry": "m1c",
+                "present": "p4m",
+                "absent": "pmm"
+            },
+            "absent": {
+                "symmetry": "g1",
+                "present": "pmg",
+                "absent": "pm"
+            }
+        },
+        "absent": {
+            "symmetry": "g1",
+            "present": {
+                "symmetry": "r2",
+                "present": {
+                    "symmetry": "m1c",
+                    "present": "p4g",
+                    "absent": "pgg"
+                },
+                "absent": "pg"
+            },
+            "absent": {
+                "symmetry": "r2",
+                "present": {
+                    "symmetry": "m1c",
+                    "present": "cmm",
+                    "absent": {
+                        "symmetry": "r4",
+                        "present": "p4",
+                        "absent": "p2"
+                    }
+                },
+                "absent": {
+                    "symmetry": "m1c",
+                    "present": "cm",
+                    "absent": "p1"
+                }
+            }
+        }
+    },
+    "hexagonal": {
+        "symmetry": "m1c",
+        "present": {
+            "symmetry": "m2c",
+            "present": {
+                "symmetry": "r3",
+                "present": "p6m",
+                "absent": "cmm"
+            },
+            "absent": {
+                "symmetry": "r3",
+                "present": {
+                    "symmetry": "m1s",
+                    "present": "p3m1",
+                    "absent": "p31m"
+                },
+                "absent": "cm"
+            }
+        },
+        "absent": {
+            "symmetry": "r2",
+            "present": {
+                "symmetry": "r3",
+                "present": "p6",
+                "absent": "p2"
+            },
+            "absent": {
+                "symmetry": "r3",
+                "present": "p3",
+                "absent": "p1"
+            }
+        }
+    }
+}
