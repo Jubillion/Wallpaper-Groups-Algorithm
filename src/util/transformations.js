@@ -1,4 +1,4 @@
-import { Vector, Matrix } from "./linear_algebra";
+import { Vector, Matrix } from "./linear_algebra.js";
 
 /** Base class for geometric transformations represented by matrices */
 class Transformation {

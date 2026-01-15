@@ -1,12 +1,32 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GitHub Pages Test</title>
-</head>
-<body>
-    This page will be deployed to GitHub Pages.
-    Check <a href="src/index.html">src/index.html</a> for the source code.
-</body>
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Wallpaper Groups Algorithm</title>
+		<link rel="stylesheet" href="style.css" />
+		<script type="module" src="script.js"></script>
+	</head>
+	<body>
+		<h1>Wallpaper Groups Algorithm</h1>
+		<div class="container">
+			<div
+				class="upload-area"
+				onclick="document.getElementById('fileInput').click()"
+			>
+				<div class="upload-icon">📁</div>
+				<label class="upload-label">Click to upload SVG file</label>
+				<input
+					type="file"
+					id="fileInput"
+					onchange="processFile()"
+					accept=".svg"
+				/>
+			</div>
+			<div id="output"></div>
+		</div>
+		<footer>
+			<p>Website UI created by AI • All other code written by humans</p>
+		</footer>
+	</body>
 </html>

@@ -92,7 +92,7 @@ const SYMMETRIES = {
 			tangents: [[1, 1 / 2]],
 		},
 	},
-	TREE = await Bun.file("./sym_tests/tree.json").json(),
+	TREE = await (await fetch("./src/sym_tests/tree.json")).json(),
 	ROT90 = new Rotation2d(Math.PI / 2);
 
 function groupSVG(string, tol = 0.01) {
