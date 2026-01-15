@@ -98,19 +98,17 @@ const SYMMETRIES = {
 function groupSVG(string, tol = 0.01) {
 	let splines = new SVG(string).toBeziers(),
 		lattice = getTranslations(splines, tol),
-		tree = TREE[lattice.getType(tol)],
-		present = [],
-		absent = [];
+		tree = TREE[lattice.getType(tol)];
 	while (typeof tree !== "string") {
 		let symmetry = SYMMETRIES[tree.symmetry],
-			isPresent = false;
+			present = false;
 		switch (symmetry.type) {
 			case "rotation":
-				isPresent = getRotation(splines, lattice, symmetry.order, tol);
+				present = getRotation(splines, lattice, symmetry.order, tol);
 				break;
 			case "reflection":
 				if (symmetry.both) {
-					isPresent = symmetry.tangents.every((normal) =>
+					present = symmetry.tangents.every((normal) =>
 						getReflection(
 							splines,
 							lattice.vector(ROT90.apply(new Vector(normal))),
@@ -118,7 +116,7 @@ function groupSVG(string, tol = 0.01) {
 						)
 					);
 				} else {
-					isPresent = symmetry.tangents.some((normal) =>
+					present = symmetry.tangents.some((normal) =>
 						getReflection(
 							splines,
 							lattice.vector(ROT90.apply(new Vector(normal))),
@@ -129,7 +127,7 @@ function groupSVG(string, tol = 0.01) {
 				break;
 			case "glide":
 				if (symmetry.both) {
-					isPresent = symmetry.tangents.every((normal) =>
+					present = symmetry.tangents.every((normal) =>
 						getGlide(
 							splines,
 							lattice.vector(ROT90.apply(new Vector(normal))),
@@ -137,7 +135,7 @@ function groupSVG(string, tol = 0.01) {
 						)
 					);
 				} else {
-					isPresent = symmetry.tangents.some((normal) =>
+					present = symmetry.tangents.some((normal) =>
 						getGlide(
 							splines,
 							lattice.vector(ROT90.apply(new Vector(normal))),
@@ -149,11 +147,9 @@ function groupSVG(string, tol = 0.01) {
 			default:
 				throw new Error(`Unknown symmetry type: ${symmetry.type}`);
 		}
-		if (isPresent) {
-			present.push(tree.symmetry);
+		if (present) {
 			tree = tree.present;
 		} else {
-			absent.push(tree.symmetry);
 			tree = tree.absent;
 		}
 	}
