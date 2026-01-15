@@ -30,7 +30,7 @@ jobs:
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Make temp directory
-        run: mkdir _pages
+        run: mkdir -p _pages/src
       - name: Copy files to temp directory
         run: cp -r www/* _pages; cp -r src/* _pages/src
       - name: Upload artifact
