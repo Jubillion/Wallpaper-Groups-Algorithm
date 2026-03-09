@@ -42,7 +42,8 @@ h1 {
 }
 
 .upload-area:hover {
-	border-color: #764ba2;
+	/*border-color: #764ba2;*/
+	border-style: solid;
 	background: #f8f9ff;
 }
 
@@ -59,8 +60,9 @@ h1 {
 }
 
 .upload-icon {
-	font-size: 3rem;
-	margin-bottom: 1rem;
+	margin: 0 auto 1rem;
+	width: 5rem;
+	display: block;
 }
 
 #output {

@@ -3,7 +3,7 @@
 	You can see its purpose, input, and ouptut in this folder's README.md file.
 **********************************************************************************/
 
-let groups = await Bun.file("./testing_order/groups.json").json();
+let groups = await Bun.file("./tree/groups.json").json();
 let symmetries = {
 	oblique: {},
 	rectangular: {},
@@ -37,7 +37,7 @@ console.log(symmetries);
 for (let shape in symmetries) {
 	tree[shape] = optimizeRecursively(symmetries[shape]);
 }
-Bun.write("./testing_order/tree.json", JSON.stringify(tree, null, 4));
+Bun.write("./tree/tree.json", JSON.stringify(tree, null, 4));
 Bun.write("./src/sym_tests/tree.json", JSON.stringify(tree, null, 4));
 
 /** Returns a tree (or partial tree) from an object with symmetries */

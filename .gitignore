@@ -1,1 +1,12 @@
-samples/
+**/node_modules/
+
+data/
+# data/mermaid/
+# data/raw/
+
+tests/
+# tests/wallpapers/
+
+poster/
+
+bibliography/

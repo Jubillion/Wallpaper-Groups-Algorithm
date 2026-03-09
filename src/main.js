@@ -3,96 +3,19 @@ import { Vector } from "./util/linear_algebra.js";
 import { getTranslations } from "./sym_tests/translations.js";
 import { getRotation } from "./sym_tests/rotations.js";
 import { getReflection } from "./sym_tests/reflections.js";
-import { getGlide, IS_REFLECTION } from "./sym_tests/glides.js";
+import { getGlide } from "./sym_tests/glides.js";
 import { Rotation2d } from "./util/transformations.js";
+import { SYMMETRIES } from "./sym_tests/symmetries.js";
 
-const SYMMETRIES = {
-		r2: {
-			type: "rotation",
-			order: 2,
-		},
-		r3: {
-			type: "rotation",
-			order: 3,
-		},
-		r4: {
-			type: "rotation",
-			order: 4,
-		},
-		r6: {
-			type: "rotation",
-			order: 6,
-		},
-		m1: {
-			type: "reflection",
-			tangents: [
-				[1, 0],
-				[0, 1],
-			],
-		},
-		m2: {
-			type: "reflection",
-			tangents: [
-				[1, 0],
-				[0, 1],
-			],
-			both: true,
-		},
-		m1c: {
-			type: "reflection",
-			tangents: [
-				[1, 1],
-				[1, -1],
-			],
-		},
-		m2c: {
-			type: "reflection",
-			tangents: [
-				[1, 1],
-				[1, -1],
-			],
-			both: true,
-		},
-		m1s: {
-			type: "reflection",
-			tangents: [[1, 1 / 2]],
-		},
-		g1: {
-			type: "glide",
-			tangents: [
-				[1, 0],
-				[0, 1],
-			],
-		},
-		g2: {
-			type: "glide",
-			tangents: [
-				[1, 0],
-				[0, 1],
-			],
-			both: true,
-		},
-		g1c: {
-			type: "glide",
-			tangents: [
-				[1, 1],
-				[1, -1],
-			],
-		},
-		g2c: {
-			type: "glide",
-			tangents: [
-				[1, 1],
-				[1, -1],
-			],
-			both: true,
-		},
-		g1s: {
-			type: "glide",
-			tangents: [[1, 1 / 2]],
-		},
-	},
-	TREE = await (await fetch("./src/sym_tests/tree.json")).json(),
+let file;
+
+try { // Bun
+	file = Bun.file("./src/sym_tests/tree.json");
+} catch (e) { // Web
+	file = await fetch("./src/sym_tests/tree.json");
+}
+
+const TREE = await file.json(),
 	ROT90 = new Rotation2d(Math.PI / 2);
 
 function groupSVG(string, tol = 0.01) {
@@ -108,39 +31,39 @@ function groupSVG(string, tol = 0.01) {
 				break;
 			case "reflection":
 				if (symmetry.both) {
-					present = symmetry.tangents.every((normal) =>
+					present = symmetry.tangents.every((tangent) =>
 						getReflection(
 							splines,
-							lattice.vector(ROT90.apply(new Vector(normal))),
-							tol
-						)
+							ROT90.apply(lattice.vector(new Vector(tangent))),
+							tol,
+						),
 					);
 				} else {
-					present = symmetry.tangents.some((normal) =>
+					present = symmetry.tangents.some((tangent) =>
 						getReflection(
 							splines,
-							lattice.vector(ROT90.apply(new Vector(normal))),
-							tol
-						)
+							ROT90.apply(lattice.vector(new Vector(tangent))),
+							tol,
+						),
 					);
 				}
 				break;
 			case "glide":
 				if (symmetry.both) {
-					present = symmetry.tangents.every((normal) =>
+					present = symmetry.tangents.every((tangent) =>
 						getGlide(
 							splines,
-							lattice.vector(ROT90.apply(new Vector(normal))),
-							tol
-						)
+							ROT90.apply(lattice.vector(new Vector(tangent))),
+							tol,
+						),
 					);
 				} else {
-					present = symmetry.tangents.some((normal) =>
+					present = symmetry.tangents.some((tangent) =>
 						getGlide(
 							splines,
-							lattice.vector(ROT90.apply(new Vector(normal))),
-							tol
-						)
+							ROT90.apply(lattice.vector(new Vector(tangent))),
+							tol,
+						),
 					);
 				}
 				break;

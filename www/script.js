@@ -9,4 +9,5 @@ window.processFile = async () => {
 			group = groupSVG(text);
 		output.innerText = group;
 	}
+	document.getElementById("fileInput").value = "";
 };

@@ -35,8 +35,6 @@ function getCandidates(splines, normal, tol = 0.01) {
 
 // Next, we iterate over one of the pairs and look for one that yields a valid glide symmetry for
 // the entire wallpaper.
-/** Returned by `getGlide` if a glide ends up being a reflection */
-const IS_REFLECTION = Symbol("is reflection");
 /** Finds if a glide symmetry exists among a list of Bezier splines within a given tolerance
  * and normal vector
  */
@@ -92,4 +90,4 @@ function checkPair(pairs, pair, normal, tol = 0.01) {
 	return false;
 }
 
-export { getGlide, IS_REFLECTION };
+export { getGlide };
