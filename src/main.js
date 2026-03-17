@@ -11,8 +11,13 @@ let file;
 
 try { // Bun
 	file = Bun.file("./src/sym_tests/tree.json");
-} catch (e) { // Web
-	file = await fetch("./src/sym_tests/tree.json");
+} catch {
+	try { // Web
+		file = await fetch("./src/sym_tests/tree.json");
+	} catch { // Node.js
+		// Change to your own URL in self-hosted versions
+		file = await fetch("https://Jubillion.github.io/Wallpaper-Groups-Algorithm/src/sym_tests/tree.json");
+	}
 }
 
 const TREE = await file.json(),
