@@ -4,8 +4,8 @@ data/
 # data/mermaid/
 # data/raw/
 
-tests/
-# tests/wallpapers/
+tests/wallpapers/
+tests/data.csv
 
 poster/
 
