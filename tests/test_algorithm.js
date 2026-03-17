@@ -1,6 +1,5 @@
-import { readdir, appendFile, readFile } from "node:fs/promises";
+import { readdir, appendFile, readFile, writeFile } from "node:fs/promises";
 import { groupSVG } from "../src/main.js";
-import { group } from "node:console";
 
 let classifications = [],
 	logPromises = [],
@@ -23,7 +22,10 @@ for (let file of files) {
 
 classifications = await Promise.all(classifications);
 
-await Bun.write("./tests/data.csv", "splines,test,group,classification,runtime\n");
+await writeFile(
+	"./tests/data.csv",
+	"splines,test,group,classification,runtime\n",
+);
 
 files.forEach((file, i) => {
 	logPromises.push(
