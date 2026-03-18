@@ -1,5 +1,6 @@
 import { Vector, Lattice2 } from "../util/linear_algebra.js";
 import { Translation, Rotation2d } from "../util/transformations.js";
+import { memoize } from "../util/memoization.js";
 
 // First, let's define an equivalence relation between two Bezier splines.
 // We'll say they're equivalent if they can be made to match after a
@@ -14,9 +15,7 @@ function areEquivalent(splineA, splineB, tol = 0.01) {
 
 // Now, we use this relation to separate the Beziers into equivalence classes.
 /** Separates Bezier splines into equivalence classes under translation within a given tolerance */
-let classesCache = new Map();
 function getClasses(splines, tol = 0.01) {
-	if (classesCache.has(splines)) return classesCache.get(splines);
 	let references = [],
 		classes = [],
 		midpoints = [];
@@ -36,9 +35,9 @@ function getClasses(splines, tol = 0.01) {
 			midpoints.push([spline.getMidpoint()]);
 		}
 	}
-	classesCache.set(splines, {classes, midpoints});
 	return {classes, midpoints};
 }
+getClasses = memoize(getClasses);
 
 // Next, choose the smallest equivalence class and use it to find the translations.
 // Return the lattice from the translation vectors.

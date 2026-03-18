@@ -1,10 +1,12 @@
 import { readdir, appendFile, readFile, writeFile } from "node:fs/promises";
 import { groupSVG } from "../src/main.js";
+import { clearCaches } from "../src/util/memoization.js";
 
 let classifications = [],
 	logPromises = [],
 	runtimes = [],
-	start = 0;
+	start = 0,
+	result = "";
 
 const files = await readdir("./tests/wallpapers/");
 
@@ -17,6 +19,7 @@ for (let file of files) {
 	} catch (e) {
 		classifications.push("error");
 	}
+	clearCaches();
 	runtimes.push(performance.now() - start);
 }
 

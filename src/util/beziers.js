@@ -1,4 +1,5 @@
 import { Vector } from "./linear_algebra.js";
+import { memoize } from "./memoization.js";
 
 /** Linearly interpolates between two points a and b by a factor of t */
 function lerp(a, b, t) {
@@ -12,11 +13,6 @@ function distance(a, b) {
 
 /** Samples points along a curve and returns them as an array */
 function sample(curve, sampleCount) {
-	if (sample.cache[sampleCount] === undefined)
-		sample.cache[sampleCount] = new Map();
-	else if (sample.cache[sampleCount].has(curve))
-		return sample.cache[sampleCount].get(curve);
-
 	// Samples sampleCount equidistant points along a curve parametrized between 0 and 1.
 
 	// First, naively get sampleCount points with equidistant t values, and
@@ -51,11 +47,9 @@ function sample(curve, sampleCount) {
 		);
 		samplePoints.push(point);
 	}
-
-	sample.cache[sampleCount].set(curve, samplePoints);
 	return samplePoints;
 }
-sample.cache = {};
+sample = memoize(sample);
 
 /** Compares two curves by sampling points along them and checking if they are close enough */
 function compare(curveA, curveB, sampleCount = 100, tol = 0.01) {
@@ -178,18 +172,13 @@ class BezierSpline {
 
 /** Gets the midpoint of a Bezier spline's control points */
 function getMidpoint(spline, sampleCount = 100) {
-	if (getMidpoint.cache.has(spline)) {
-		return getMidpoint.cache.get(spline);
-	}
 	let total = [0, 0];
 	for (let point of sample(spline, sampleCount)) {
 		total[0] += point[0];
 		total[1] += point[1];
 	}
 	let midpoint = new Vector(total).scale(1 / sampleCount);
-	getMidpoint.cache.set(spline, midpoint);
 	return midpoint;
 }
-getMidpoint.cache = new Map();
 
 export { BezierCurve, BezierSpline };
