@@ -1,5 +1,4 @@
 import { Vector } from "./linear_algebra.js";
-import { memoize } from "./memoization.js";
 
 /** Linearly interpolates between two points a and b by a factor of t */
 function lerp(a, b, t) {
@@ -49,7 +48,6 @@ function sample(curve, sampleCount) {
 	}
 	return samplePoints;
 }
-sample = memoize(sample);
 
 /** Compares two curves by sampling points along them and checking if they are close enough */
 function compare(curveA, curveB, sampleCount = 100, tol = 0.01) {

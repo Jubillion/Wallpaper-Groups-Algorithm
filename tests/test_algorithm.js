@@ -1,12 +1,13 @@
 import { readdir, appendFile, readFile, writeFile } from "node:fs/promises";
 import { groupSVG } from "../src/main.js";
 import { clearCaches } from "../src/util/memoization.js";
+import { SVG } from "../src/util/parse_svg.js";
 
 let classifications = [],
 	logPromises = [],
 	runtimes = [],
-	start = 0,
-	result = "";
+	curveCounts = [],
+	start = 0;
 
 const files = await readdir("./tests/wallpapers/");
 
@@ -15,8 +16,10 @@ for (let file of files) {
 	file = await readFile("./tests/wallpapers/" + file, { encoding: "utf-8" });
 	start = performance.now();
 	try {
+		curveCounts.push(new SVG(file).toBeziers().length);
+		start = performance.now();
 		classifications.push(groupSVG(file));
-	} catch (e) {
+	} catch {
 		classifications.push("error");
 	}
 	clearCaches();
@@ -27,14 +30,14 @@ classifications = await Promise.all(classifications);
 
 await writeFile(
 	"./tests/data.csv",
-	"splines,test,group,classification,runtime\n",
+	"curves,test,group,classification,runtime (ms)\n",
 );
 
 files.forEach((file, i) => {
 	logPromises.push(
 		appendFile(
 			"./tests/data.csv",
-			`${file.split("-")[1].split(" ")[0]},${file.split("(")[1].split(")")[0]},${file.split("-")[0]},${classifications[i]},${runtimes[i]}\n`,
+			`${curveCounts[i]},${file.split("(")[1].split(")")[0]},${file.split("-")[0]},${classifications[i]},${runtimes[i]}\n`,
 		),
 	);
 });
