@@ -6,7 +6,10 @@ data/
 
 tests/wallpapers/
 tests/data.csv
+tests/data.old*.csv
 
 poster/
+
+manuscript/
 
 bibliography/

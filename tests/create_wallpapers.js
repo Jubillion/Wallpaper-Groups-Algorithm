@@ -5,9 +5,9 @@ import { chromium } from "playwright";
 
 const NUMBER_OF_TESTS = 3,
 	NUMBER_OF_REPETITIONS = 10,
-	MAX_CONCURRENT = 5,
-	CURVES_PER_SPLINE = 4,
-	SPLINES_INCREMENT = 5;
+	MAX_CONCURRENT = 3,
+	MOTIONS_PER_SPLINE = 1,
+	SPLINES_INCREMENT = 3;
 
 const GROUPS = [
 		"p1",
@@ -28,7 +28,7 @@ const GROUPS = [
 		"p6",
 		"p6m",
 	],
-	browser = await chromium.launch();
+	browser = await chromium.launch({ headless: false });
 
 let pages = Array(MAX_CONCURRENT)
 		.fill()
@@ -42,36 +42,45 @@ async function createWallpaper(page, group, testNumber, repetitionNumber) {
 	await page.getByText(group, { exact: true }).click({ force: true });
 	await page.locator("#helppanel").evaluate((el) => el.remove());
 
+	await toggleUI(page);
 	for (let i = 0; i < testNumber * SPLINES_INCREMENT; i++) {
-		await page.locator("div.button:has(.icon-pen)").click({ force: true });
-		await toggleUI(page);
-		for (let i = 0; i < CURVES_PER_SPLINE + 1; i++) {
+		await page.mouse.down();
+		for (let i = 0; i < MOTIONS_PER_SPLINE + 1; i++) {
 			await page.mouse.move(
 				100 * (Math.random() + 1),
 				100 * (Math.random() + 1),
 			);
-			await page.mouse.down();
-			await page.mouse.move(
-				100 * (Math.random() + 1),
-				100 * (Math.random() + 1),
-			);
-			await page.mouse.up();
+			await sleep(200);
 		}
-		await toggleUI(page);
+		await page.mouse.up();
 	}
+	await toggleUI(page);
 
 	let download = page.waitForEvent("download");
 	await page.getByText("SVG", { exact: true }).click({ force: true });
 	download = await download;
-	await download.saveAs(`./wallpapers/${group}-${testNumber} (${repetitionNumber}).svg`);
+	await download.saveAs(
+		`./wallpapers/${group}-${testNumber} (${repetitionNumber}).svg`,
+	);
 }
 
-for (let repetitionNumber = 1; repetitionNumber <= NUMBER_OF_REPETITIONS; repetitionNumber++) {
+for (
+	let repetitionNumber = 1;
+	repetitionNumber <= NUMBER_OF_REPETITIONS;
+	repetitionNumber++
+) {
 	for (let testNumber = 1; testNumber <= NUMBER_OF_TESTS; testNumber++) {
 		for (const group of GROUPS) {
-			console.log(`Starting ${group}, test ${testNumber}, repetition ${repetitionNumber}`);
+			console.log(
+				`Starting ${group}, test ${testNumber}, repetition ${repetitionNumber}`,
+			);
 			promises.push(
-				createWallpaper(pages[promises.length], group, testNumber, repetitionNumber),
+				createWallpaper(
+					pages[promises.length],
+					group,
+					testNumber,
+					repetitionNumber,
+				),
 			);
 			if (promises.length >= MAX_CONCURRENT) {
 				await Promise.all(promises);
@@ -89,4 +98,8 @@ async function toggleUI(page) {
 		ui.hidden = !ui.hidden;
 		return ui.hidden;
 	});
+}
+
+async function sleep(ms) {
+	await new Promise((resolve) => setTimeout(resolve, ms));
 }

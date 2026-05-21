@@ -4,12 +4,12 @@
 
 This file is the input and describes the symmetries of all of the groups. The symmetries are as follows:
 
-> **Note**: Some of the symmetries and groups in this file may be uneccessary, but they are included nonetheless for the sake of completeness.
+> **Note**: Some of the symmetries in this file may be uneccessary, but they are included nonetheless for the sake of completeness.
 
-* `r2`: Reflection 2; a reflection of order 2 anywhere on the wallpaper.
-* `r3`: Reflection 3; a reflection of order 3 anywhere on the wallpaper.
-* `r4`: Reflection 4; a reflection of order 4 anywhere on the wallpaper. This cannot exist without `r2`.
-* `r6`: Reflection 6; a reflection of order 6 anywhere on the wallpaper. This cannot exist without `r2` and `r3`.
+* `r2`: Rotation 2; a rotation of order 2 anywhere on the wallpaper.
+* `r3`: Rotation 3; a rotation of order 3 anywhere on the wallpaper.
+* `r4`: Rotation 4; a rotation of order 4 anywhere on the wallpaper. This cannot exist without `r2`.
+* `r6`: Rotation 6; a rotation of order 6 anywhere on the wallpaper. This cannot exist without `r2` and `r3`.
 * `m1`: Mirror 1; a singular mirror parallel to either of the basis vectors of the lattice.
 * `m2`: Mirror 2; a second mirror parallel to the other basis vector. Cannot exist without `m1`.
 * `m1c`: Mirror 1 (across the) Center; one mirror from either (0,0) to (1,1) or from (1,0) to (0,1).
