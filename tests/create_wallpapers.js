@@ -6,7 +6,7 @@ import { chromium } from "playwright";
 const NUMBER_OF_TESTS = 3,
 	NUMBER_OF_REPETITIONS = 10,
 	MAX_CONCURRENT = 3,
-	MOTIONS_PER_SPLINE = 1,
+	CURVES_PER_SPLINE = 10,
 	SPLINES_INCREMENT = 3;
 
 const GROUPS = [
@@ -28,7 +28,7 @@ const GROUPS = [
 		"p6",
 		"p6m",
 	],
-	browser = await chromium.launch({ headless: false });
+	browser = await chromium.launch();
 
 let pages = Array(MAX_CONCURRENT)
 		.fill()
@@ -41,20 +41,27 @@ async function createWallpaper(page, group, testNumber, repetitionNumber) {
 	await page.waitForLoadState("load");
 	await page.getByText(group, { exact: true }).click({ force: true });
 	await page.locator("#helppanel").evaluate((el) => el.remove());
+	await page
+		.locator("div.button:has(.icon-bin)")
+		.click({ force: true, clickCount: 2 });
 
-	await toggleUI(page);
 	for (let i = 0; i < testNumber * SPLINES_INCREMENT; i++) {
-		await page.mouse.down();
-		for (let i = 0; i < MOTIONS_PER_SPLINE + 1; i++) {
+		await page.locator("div.button:has(.icon-pen)").click({ force: true });
+		await toggleUI(page);
+		for (let i = 0; i < CURVES_PER_SPLINE + 1; i++) {
 			await page.mouse.move(
-				100 * (Math.random() + 1),
-				100 * (Math.random() + 1),
+				500 * (Math.random() + 1),
+				500 * (Math.random() + 1),
 			);
-			await sleep(200);
+			await page.mouse.down();
+			await page.mouse.move(
+				500 * (Math.random() + 1),
+				500 * (Math.random() + 1),
+			);
+			await page.mouse.up();
 		}
-		await page.mouse.up();
+		await toggleUI(page);
 	}
-	await toggleUI(page);
 
 	let download = page.waitForEvent("download");
 	await page.getByText("SVG", { exact: true }).click({ force: true });
