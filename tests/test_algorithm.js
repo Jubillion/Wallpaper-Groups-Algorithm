@@ -1,4 +1,5 @@
 import { readdir, appendFile, readFile, writeFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
 import { groupSVG } from "../src/main.js";
 import { clearCaches } from "../src/util/memoization.js";
 import { SVG } from "../src/util/parse_svg.js";
@@ -10,6 +11,8 @@ let classifications = [],
 	start = 0;
 
 const files = await readdir("./tests/wallpapers/");
+
+setInterval(checkKillswitch, 1000);
 
 for (let file of files) {
 	console.log("Classifying " + file);
@@ -43,3 +46,9 @@ files.forEach((file, i) => {
 });
 
 await Promise.all(logPromises);
+
+function checkKillswitch() {
+	if (existsSync("./tests/abort")) {
+		throw new Error("Killswitch activated. Stopping tests.");
+	}
+}
