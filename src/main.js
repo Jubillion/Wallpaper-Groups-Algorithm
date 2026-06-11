@@ -9,14 +9,21 @@ import { SYMMETRIES } from "./sym_tests/symmetries.js";
 
 let file;
 
-try { // Bun
+try {
+	// Bun
 	file = Bun.file("./src/sym_tests/tree.json");
 } catch {
-	try { // Web
+	try {
+		// Web
 		file = await fetch("./src/sym_tests/tree.json");
-	} catch { // Node.js
-		// Change to your own URL in self-hosted versions
-		file = await fetch("https://Jubillion.github.io/Wallpaper-Groups-Algorithm/src/sym_tests/tree.json");
+	} catch {
+		// Node.js
+		const { readFile } = await import("node:fs/promises");
+		const data = await readFile(
+			new URL("./sym_tests/tree.json", import.meta.url),
+			"utf8",
+		);
+		file = { json: async () => JSON.parse(data) };
 	}
 }
 
