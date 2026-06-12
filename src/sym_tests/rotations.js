@@ -61,7 +61,6 @@ function getRotation(splines, lattice, order, tol = 0.01) {
 // true for the rotation symmetry existing.
 /** Finds if a group has a rotation symmetry of a given order and tolerance */
 function checkGroup(group, order, tol) {
-	let combinations = getProducts(group);
 	for (let combination of combinations) {
 		let centers = combination.map((spline) => spline.getMidpoint()),
 			center = centers.reduce((a, b) => a.plus(b)).scale(1 / order);
@@ -95,16 +94,32 @@ function allRotationsOrder(order, center = null) {
 	return rotations;
 }
 
-/** Generates all elements of the product of multiple sets */
-function getProducts(sets) {
-	if (sets.length === 1) return sets[0].map((e) => [e]);
-	let nextCombinatons = getProducts(sets.slice(1)),
-		combinations = [];
-	for (let element of sets[0]) {
-		let e = nextCombinatons.map((c) => [element].concat(c));
-		combinations = combinations.concat(e);
+/** Generates the product of multiple sets */
+class SetProduct extends Iterator {
+	constructor(...sets) {
+		super();
+		this.sets = sets;
+		this.lengths = sets.map((s) => s.length);
+		this.length = this.lengths.reduce((a, b) => a * b, 1);
 	}
-	return combinations;
+
+	sets = null;
+	lengths = null;
+	length = null;
+	idx = -1;
+
+	next() {
+		this.idx++;
+		if (this.idx >= this.length) return { done: true };
+		let combination = [],
+			remainder = this.idx;
+		for (let i = 0; i < this.sets.length; i++) {
+			let index = remainder % this.lengths[i];
+			remainder = Math.floor(remainder / this.lengths[i]);
+			combination.push(this.sets[i][index]);
+		}
+		return { done: false, value: combination };
+	}
 }
 
 export { getRotation };
