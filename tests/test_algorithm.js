@@ -12,7 +12,7 @@ let classifications = [],
 
 const files = await readdir("./tests/wallpapers/");
 
-setInterval(checkKillswitch, 1000);
+const interval = setInterval(checkKillswitch, 1000);
 
 for (let file of files) {
 	console.log("Classifying " + file);
@@ -46,6 +46,8 @@ files.forEach((file, i) => {
 });
 
 await Promise.all(logPromises);
+
+clearInterval(interval);
 
 function checkKillswitch() {
 	if (existsSync("./tests/abort")) {
