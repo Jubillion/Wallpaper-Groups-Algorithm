@@ -27,7 +27,7 @@ for (let file of files) {
 	} catch (e) {
 		classifications.push("error");
 		errors.push(e.message.replace(/\n/g, " ").replace(/,/g, ";"));
-		throw e;
+		console.log("Error classifying " + file + ": " + e.message);
 	}
 	clearCaches();
 	runtimes.push(performance.now() - start);
