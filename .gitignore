@@ -5,6 +5,7 @@ data/
 # data/raw/
 
 tests/wallpapers/
+tests/wallpapers_inactive/
 tests/data.csv
 tests/data.old*.csv
 

@@ -61,6 +61,7 @@ function getRotation(splines, lattice, order, tol = 0.01) {
 // true for the rotation symmetry existing.
 /** Finds if a group has a rotation symmetry of a given order and tolerance */
 function checkGroup(group, order, tol) {
+	let combinations = new SetProduct(...group);
 	for (let combination of combinations) {
 		let centers = combination.map((spline) => spline.getMidpoint()),
 			center = centers.reduce((a, b) => a.plus(b)).scale(1 / order);

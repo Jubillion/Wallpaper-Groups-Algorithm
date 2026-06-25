@@ -8,6 +8,7 @@ let classifications = [],
 	logPromises = [],
 	runtimes = [],
 	curveCounts = [],
+	errors = [],
 	start = 0;
 
 const files = await readdir("./tests/wallpapers/");
@@ -22,8 +23,11 @@ for (let file of files) {
 		curveCounts.push(new SVG(file).toBeziers().length);
 		start = performance.now();
 		classifications.push(groupSVG(file));
-	} catch {
+		errors.push("");
+	} catch (e) {
 		classifications.push("error");
+		errors.push(e.message.replace(/\n/g, " ").replace(/,/g, ";"));
+		throw e;
 	}
 	clearCaches();
 	runtimes.push(performance.now() - start);
@@ -33,14 +37,14 @@ classifications = await Promise.all(classifications);
 
 await writeFile(
 	"./tests/data.csv",
-	"curves,test,group,classification,runtime (ms)\n",
+	"curves,test,group,classification,runtime (ms),error\n",
 );
 
 files.forEach((file, i) => {
 	logPromises.push(
 		appendFile(
 			"./tests/data.csv",
-			`${curveCounts[i]},${file.split("(")[1].split(")")[0]},${file.split("-")[0]},${classifications[i]},${runtimes[i]}\n`,
+			`${curveCounts[i]},${file.split("(")[1].split(")")[0]},${file.split("-")[0]},${classifications[i]},${runtimes[i]},${errors[i]}\n`,
 		),
 	);
 });
