@@ -66,6 +66,7 @@ function groupSVG(string, tol = 0.01) {
 						getGlide(
 							splines,
 							ROT90.apply(lattice.vector(new Vector(tangent))),
+							lattice,
 							tol,
 						),
 					);
@@ -74,6 +75,7 @@ function groupSVG(string, tol = 0.01) {
 						getGlide(
 							splines,
 							ROT90.apply(lattice.vector(new Vector(tangent))),
+							lattice,
 							tol,
 						),
 					);
